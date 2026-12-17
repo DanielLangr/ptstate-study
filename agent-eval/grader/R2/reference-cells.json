@@ -1,0 +1,30 @@
+{
+ "task": "R2",
+ "cells": [
+  "r2.omp_proto.tc=gcc-15",
+  "r2.omp_proto.tc=clang-22",
+  "r2.omp_proto.tc=icx-2026.2",
+  "r2.thread_proto.tc=gcc-15",
+  "r2.mixed_proto.tc=gcc-15",
+  "r2.thread_proto.tc=clang-22",
+  "r2.mixed_proto.tc=clang-22",
+  "r2.thread_proto.tc=icx-2026.2",
+  "r2.mixed_proto.tc=icx-2026.2",
+  "r2.thread_main.tc=gcc-15",
+  "r2.async_main.tc=gcc-15",
+  "r2.tbb_main.tc=gcc-15",
+  "r2.omp_main.tc=gcc-15",
+  "r2.mixed_main.tc=gcc-15",
+  "r2.thread_main.tc=clang-22",
+  "r2.async_main.tc=clang-22",
+  "r2.tbb_main.tc=clang-22",
+  "r2.omp_main.tc=clang-22",
+  "r2.mixed_main.tc=clang-22",
+  "r2.thread_main.tc=icx-2026.2",
+  "r2.async_main.tc=icx-2026.2",
+  "r2.tbb_main.tc=icx-2026.2",
+  "r2.omp_main.tc=icx-2026.2",
+  "r2.mixed_main.tc=icx-2026.2"
+ ],
+ "not_passed_by_reference": {}
+}

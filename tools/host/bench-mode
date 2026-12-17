@@ -1,0 +1,165 @@
+#!/bin/bash
+# bench-mode: put this machine into, and take it out of, a state suitable for time measurements.
+#
+#   bench-mode on [HOURS]   turbo off, governor "performance", minimum performance 100 %, periodic
+#                           maintenance timers stopped; switched off automatically after HOURS
+#                           (default 24, at most 168), so the machine never stays in this state
+#   bench-mode off          restore the settings saved by "on" and restart the timers it stopped
+#   bench-mode status       print the current settings (needs no privileges)
+#
+# The mode is not persistent: nothing is written outside /run, and a reboot ends it.
+# Meant to be run by an unprivileged user through a sudoers rule for exactly this file; it takes
+# no input other than the arguments above, which are validated.
+
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+umask 022
+
+SELF=/usr/local/sbin/bench-mode
+STATE_DIR=/run/bench-mode
+STATE=$STATE_DIR/state
+OFF_AT=$STATE_DIR/off_at
+CPU=/sys/devices/system/cpu
+PSTATE=$CPU/intel_pstate
+TIMEOUT_UNIT=bench-mode-timeout
+DEFAULT_HOURS=24
+MAX_HOURS=168
+TIMERS="apt-daily.timer apt-daily-upgrade.timer podman-auto-update.timer man-db.timer fstrim.timer
+        fwupd-refresh.timer update-notifier-download.timer motd-news.timer sysstat-collect.timer
+        e2scrub_all.timer"
+
+usage() {
+  echo "usage: bench-mode on [HOURS] | off | status" >&2
+  exit 2
+}
+
+need_root() {
+  if [ "$(id -u)" -ne 0 ]; then
+    echo "bench-mode: this command must run as root (sudo $SELF $*)" >&2
+    exit 1
+  fi
+}
+
+saved() {  # value of a key in the state file
+  sed -n "s/^$1=//p" "$STATE" | head -n 1
+}
+
+status() {
+  if [ -f "$STATE" ]; then
+    echo "bench mode:    on"
+    if [ -f "$OFF_AT" ]; then
+      echo "switches off:  $(date -d "@$(cat "$OFF_AT")" '+%F %T') at the latest"
+    fi
+    echo "timers stopped:$(saved timers)"
+  else
+    echo "bench mode:    off"
+  fi
+  echo "governor:      $(cat $CPU/cpu*/cpufreq/scaling_governor | sort | uniq -c |
+    awk '{printf "%s%s (%s CPUs)", sep, $2, $1; sep = ", "} END {print ""}')"
+  echo "no_turbo:      $(cat $PSTATE/no_turbo)"
+  echo "perf pct:      min $(cat $PSTATE/min_perf_pct), max $(cat $PSTATE/max_perf_pct)"
+  echo "epp (cpu0):    $(cat $CPU/cpu0/cpufreq/energy_performance_preference 2>/dev/null || echo n/a)"
+  echo "MHz now:       $(awk '/^cpu MHz/ {v = int($4); if (!n++ || v < lo) lo = v; if (v > hi) hi = v}
+    END {print lo " to " hi}' /proc/cpuinfo)"
+  echo "smt active:    $(cat $CPU/smt/active)"
+}
+
+lock() {
+  exec 9> /run/bench-mode.lock
+  flock 9
+}
+
+on() {
+  hours=$1
+  case "$hours" in
+    ''|*[!0-9]*) usage ;;
+  esac
+  if [ "${#hours}" -gt 3 ] || [ "$hours" -lt 1 ] || [ "$hours" -gt "$MAX_HOURS" ]; then
+    usage
+  fi
+  need_root on "$hours"
+  lock
+  mkdir -p "$STATE_DIR"
+
+  if [ ! -f "$STATE" ]; then  # save what "off" restores; kept if the mode is already on
+    stopped=""
+    for t in $TIMERS; do
+      if systemctl is-active --quiet "$t"; then stopped="$stopped $t"; fi
+    done
+    {
+      echo "governor=$(cat $CPU/cpu0/cpufreq/scaling_governor)"
+      echo "no_turbo=$(cat $PSTATE/no_turbo)"
+      echo "min_perf_pct=$(cat $PSTATE/min_perf_pct)"
+      echo "epp=$(cat $CPU/cpu0/cpufreq/energy_performance_preference 2>/dev/null || true)"
+      echo "timers=$stopped"
+    } > "$STATE.tmp"
+    mv "$STATE.tmp" "$STATE"
+  fi
+
+  for t in $(saved timers); do systemctl stop "$t"; done
+  echo 1 > $PSTATE/no_turbo
+  for g in $CPU/cpu*/cpufreq/scaling_governor; do echo performance > "$g"; done
+  echo 100 > $PSTATE/min_perf_pct
+
+  # Safety net: switch the mode off after the given time even if nobody does.
+  systemctl stop "$TIMEOUT_UNIT.timer" 2>/dev/null || true
+  systemctl reset-failed "$TIMEOUT_UNIT.timer" "$TIMEOUT_UNIT.service" 2>/dev/null || true
+  systemd-run --quiet --unit="$TIMEOUT_UNIT" --on-active="${hours}h" \
+    --description="Switch the benchmark mode off" "$SELF" off
+  date -d "+$hours hours" +%s > "$OFF_AT"
+  status
+}
+
+off() {
+  need_root off
+  lock
+  if [ ! -f "$STATE" ]; then
+    status
+    exit 0
+  fi
+  governor=$(saved governor)
+  no_turbo=$(saved no_turbo)
+  min_perf_pct=$(saved min_perf_pct)
+  epp=$(saved epp)
+  case "$governor" in ''|*[!a-z_]*) governor=powersave ;; esac
+  case "$no_turbo" in 0|1) ;; *) no_turbo=0 ;; esac
+  case "$min_perf_pct" in ''|*[!0-9]*) min_perf_pct=25 ;; esac
+
+  echo "$min_perf_pct" > $PSTATE/min_perf_pct
+  for g in $CPU/cpu*/cpufreq/scaling_governor; do echo "$governor" > "$g"; done
+  case "$epp" in
+    ''|*[!a-z_]*) ;;
+    *) for e in $CPU/cpu*/cpufreq/energy_performance_preference; do
+         echo "$epp" > "$e" 2>/dev/null || true
+       done ;;
+  esac
+  echo "$no_turbo" > $PSTATE/no_turbo
+  for t in $(saved timers); do
+    case "$t" in
+      *[!a-z0-9@._-]*) ;;
+      *.timer) systemctl start "$t" || true ;;
+    esac
+  done
+  rm -f "$STATE" "$OFF_AT"
+  systemctl stop "$TIMEOUT_UNIT.timer" 2>/dev/null || true
+  status
+}
+
+case "${1:-}" in
+  on)
+    [ "$#" -le 2 ] || usage
+    on "${2:-$DEFAULT_HOURS}"
+    ;;
+  off)
+    [ "$#" -eq 1 ] || usage
+    off
+    ;;
+  status)
+    [ "$#" -eq 1 ] || usage
+    status
+    ;;
+  *)
+    usage
+    ;;
+esac

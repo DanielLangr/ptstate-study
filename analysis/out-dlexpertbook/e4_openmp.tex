@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+library in program (toolchain and its runtime) & runtimes mapped & library's OpenMP calls bound to & library region inside a program region & its team size (3 requested) & OS threads created (program region of 4) & KMP\_DUPLICATE\_LIB\_OK=TRUE \\
+\midrule
+GCC (libgomp) in GCC (libgomp) & libgomp & libgomp & nested (level 2) & 1 & 3 & n/a \\
+GCC (libgomp) in Clang (libomp) & libgomp libomp & libomp & nested (level 2) & 1 & 3 & no difference \\
+GCC (libgomp) in icpx (libiomp5) & libgomp libiomp5 & libiomp5 & nested (level 2) & 1 & 3 & no difference \\
+Clang (libomp) in GCC (libgomp) & libgomp libomp & libomp & not seen as nested & 3 & 11 & no difference \\
+Clang (libomp) in Clang (libomp) & libomp & libomp & nested (level 2) & 1 & 3 & n/a \\
+Clang (libomp) in icpx (libiomp5) & libomp libiomp5 & libiomp5 & nested (level 2) & 1 & 3 & no difference \\
+icpx (libiomp5) in GCC (libgomp) & libgomp libiomp5 & libiomp5 & not seen as nested & 3 & 11 & no difference \\
+icpx (libiomp5) in Clang (libomp) & libomp libiomp5 & libomp & nested (level 2) & 1 & 3 & no difference \\
+icpx (libiomp5) in icpx (libiomp5) & libiomp5 & libiomp5 & nested (level 2) & 1 & 3 & n/a \\
+\bottomrule
+\end{tabular}

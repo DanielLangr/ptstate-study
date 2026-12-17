@@ -1,0 +1,18 @@
+\begin{tabular}{@{}llllll@{}}
+\toprule
+libraries loaded (in this order); dlopen scope & outcome & with KMP\_DUPLICATE\_LIB\_OK=TRUE & first library bound to & second library bound to & OS threads created \\
+\midrule
+GCC, then Clang; RTLD\_LOCAL & ok & ok & libgomp & libomp & 9 \\
+GCC, then Clang; RTLD\_GLOBAL & ok & ok & libgomp & libomp & 9 \\
+GCC, then icpx; RTLD\_LOCAL & ok & ok & libgomp & libiomp5 & 9 \\
+GCC, then icpx; RTLD\_GLOBAL & ok & ok & libgomp & libiomp5 & 9 \\
+Clang, then GCC; RTLD\_LOCAL & ok & ok & libomp & libgomp & 9 \\
+Clang, then GCC; RTLD\_GLOBAL & ok & ok & libomp & libomp & 5 \\
+Clang, then icpx; RTLD\_LOCAL & abort & ok & libomp & libiomp5 & 9 \\
+Clang, then icpx; RTLD\_GLOBAL & ok & ok & libomp & libomp & 5 \\
+icpx, then GCC; RTLD\_LOCAL & ok & ok & libiomp5 & libgomp & 9 \\
+icpx, then GCC; RTLD\_GLOBAL & ok & ok & libiomp5 & libiomp5 & 5 \\
+icpx, then Clang; RTLD\_LOCAL & abort & ok & libiomp5 & libomp & 9 \\
+icpx, then Clang; RTLD\_GLOBAL & ok & ok & libiomp5 & libiomp5 & 5 \\
+\bottomrule
+\end{tabular}

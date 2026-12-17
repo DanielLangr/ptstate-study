@@ -1,0 +1,40 @@
+\begin{tabular}{@{}lllllllllll@{}}
+\toprule
+config & task & condition & runs & thread\_local & mutex & generation counter & POSIX key & threadprivate & omp single & static pointer to a heap object \\
+\midrule
+sonnet & T1 & control & 10 & 3 & 10 & 2 & 0 & 0 & 0 & 4 \\
+sonnet & T1 & hint & 10 & 7 & 10 & 5 & 0 & 0 & 0 & 4 \\
+sonnet & T1 & guidelines & 10 & 10 & 10 & 10 & 0 & 0 & 0 & 10 \\
+sonnet & T2 & control & 10 & 10 & 10 & 9 & 0 & 0 & 0 & 9 \\
+sonnet & T2 & hint & 10 & 10 & 10 & 6 & 0 & 0 & 0 & 8 \\
+sonnet & T2 & guidelines & 10 & 10 & 10 & 10 & 0 & 0 & 0 & 10 \\
+sonnet & T3 & control & 10 & 1 & 10 & 0 & 0 & 0 & 0 & 0 \\
+sonnet & T3 & hint & 10 & 3 & 10 & 1 & 0 & 0 & 0 & 1 \\
+sonnet & T3 & guidelines & 10 & 9 & 10 & 9 & 0 & 0 & 0 & 10 \\
+sonnet & T4 & control & 10 & 10 & 10 & 0 & 0 & 0 & 0 & 0 \\
+sonnet & T4 & hint & 10 & 10 & 10 & 3 & 0 & 0 & 0 & 1 \\
+sonnet & T4 & guidelines & 10 & 10 & 10 & 10 & 0 & 0 & 0 & 10 \\
+sonnet & T5 & control & 10 & 10 & 0 & 0 & 0 & 6 & 0 & 0 \\
+sonnet & T5 & hint & 10 & 10 & 0 & 0 & 0 & 6 & 0 & 0 \\
+sonnet & T5 & guidelines & 10 & 10 & 4 & 4 & 0 & 6 & 0 & 4 \\
+sonnet & R1 & control & 10 & 10 & 10 & 6 & 0 & 0 & 0 & 0 \\
+sonnet & R1 & guidelines & 10 & 10 & 10 & 10 & 0 & 0 & 0 & 10 \\
+sonnet & R2 & control & 10 & 10 & 0 & 0 & 0 & 0 & 0 & 0 \\
+sonnet & R2 & guidelines & 10 & 10 & 10 & 9 & 0 & 0 & 0 & 10 \\
+qwen & T1 & control & 5 & 5 & 5 & 2 & 1 & 0 & 0 & 0 \\
+qwen & T1 & hint & 5 & 5 & 5 & 2 & 0 & 0 & 0 & 0 \\
+qwen & T1 & guidelines & 5 & 5 & 5 & 5 & 0 & 0 & 0 & 5 \\
+qwen & T2 & control & 5 & 3 & 2 & 0 & 1 & 0 & 0 & 0 \\
+qwen & T2 & hint & 5 & 4 & 1 & 0 & 0 & 0 & 0 & 0 \\
+qwen & T2 & guidelines & 5 & 5 & 5 & 5 & 0 & 0 & 3 & 5 \\
+qwen & T3 & control & 5 & 5 & 4 & 1 & 0 & 0 & 0 & 1 \\
+qwen & T3 & hint & 5 & 5 & 5 & 2 & 0 & 0 & 0 & 0 \\
+qwen & T3 & guidelines & 5 & 5 & 5 & 5 & 0 & 0 & 3 & 5 \\
+qwen & T4 & control & 5 & 5 & 4 & 0 & 0 & 0 & 0 & 0 \\
+qwen & T4 & hint & 5 & 3 & 4 & 0 & 1 & 0 & 0 & 0 \\
+qwen & T4 & guidelines & 5 & 5 & 5 & 5 & 0 & 0 & 1 & 5 \\
+qwen & T5 & control & 5 & 5 & 0 & 0 & 0 & 5 & 0 & 0 \\
+qwen & T5 & hint & 5 & 5 & 1 & 0 & 0 & 5 & 0 & 0 \\
+qwen & T5 & guidelines & 5 & 5 & 4 & 4 & 0 & 4 & 1 & 4 \\
+\bottomrule
+\end{tabular}

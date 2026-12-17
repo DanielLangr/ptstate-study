@@ -1,0 +1,7 @@
+config,condition,runs,graded,portable
+sonnet,control,12,12,12
+sonnet,hint,12,12,12
+sonnet,guidelines,12,12,12
+qwen,control,12,11,8
+qwen,hint,12,12,10
+qwen,guidelines,12,12,12

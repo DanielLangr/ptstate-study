@@ -1,0 +1,9 @@
+{
+ "task": "T0",
+ "cells": [
+  "t0.unit.tc=gcc-15",
+  "t0.unit.tc=clang-22",
+  "t0.unit.tc=icx-2026.2"
+ ],
+ "not_passed_by_reference": {}
+}

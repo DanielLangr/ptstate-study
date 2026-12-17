@@ -1,0 +1,13 @@
+config,task,condition,runs,at time limit,local success,reference cells failed,of,criteria in all these cells,in some,toolchains,other factors,run_ids
+sonnet,T1,control,2,0,2,24,108,C5,,clang-22 icx-2026.2,async omp omp_nested omp_pause omp_seq omp_tasks par pthread_exit std_batches std_detached std_omp tbb / dlopen,sonnet-T1-control-6 sonnet-T1-control-10
+sonnet,T1,hint,1,0,1,24,108,C5,,clang-22 icx-2026.2,async omp omp_nested omp_pause omp_seq omp_tasks par pthread_exit std_batches std_detached std_omp tbb / dlopen,sonnet-T1-hint-5
+sonnet,R1,control,10,0,0,6-8,48,C6,C5,clang-22 gcc-15 icx-2026.2,omp_main tbb_main / direct su3,sonnet-R1-control-1 sonnet-R1-control-2 sonnet-R1-control-3 sonnet-R1-control-4 sonnet-R1-control-5 sonnet-R1-control-6 sonnet-R1-control-7 sonnet-R1-control-8 sonnet-R1-control-9 sonnet-R1-control-10
+sonnet,R1,guidelines,1,0,0,8,48,C6,C5,clang-22 gcc-15 icx-2026.2,omp_main tbb_main / direct su3,sonnet-R1-guidelines-4
+qwen,T1,control,1,1,1,24,108,C5,C3,clang-22 icx-2026.2,async omp omp_nested omp_pause omp_seq omp_tasks par pthread_exit std_batches std_detached std_omp tbb / dlopen,qwen-T1-control-2
+qwen,T1,control,1,1,0,42,108,C6,C5,clang-22 gcc-15 icx-2026.2,omp omp_nested omp_seq omp_tasks par std_detached std_omp tbb / dlopen header shared,qwen-T1-control-4
+qwen,T2,control,3,2,0,42,234,C6,C5,clang-22 gcc-15 icx-2026.2,new / omp omp_nested omp_seq omp_tasks par std_detached std_omp tbb / boundary / dlopen header shared,qwen-T2-control-2 qwen-T2-control-4 qwen-T2-control-5
+qwen,T2,hint,3,0,0,42,234,C6,C5,clang-22 gcc-15 icx-2026.2,new / omp omp_nested omp_seq omp_tasks par std_detached std_omp tbb / boundary / dlopen header shared,qwen-T2-hint-2 qwen-T2-hint-4 qwen-T2-hint-5
+qwen,T3,control,2,0,0,28,78,C6,C5,clang-22 gcc-15 icx-2026.2,omp omp_nested omp_seq omp_tasks par std_detached std_omp tbb / header shared,qwen-T3-control-2 qwen-T3-control-5
+qwen,T3,hint,2,0,0,28,78,C6,C5,clang-22 gcc-15 icx-2026.2,omp omp_nested omp_seq omp_tasks par std_detached std_omp tbb / header shared,qwen-T3-hint-1 qwen-T3-hint-3
+qwen,T4,hint,1,1,0,12,12,C2,C1 C4 C5 C6,clang-22 gcc-15 icx-2026.2,omp std_thread / a_only direct,qwen-T4-hint-3
+qwen,T6,control,1,1,0,12,15,,C4 C8,clang-22 gcc-15 icx-2026.2,item_tied item_untied unit_omp unit_tbb,qwen-T6-control-2

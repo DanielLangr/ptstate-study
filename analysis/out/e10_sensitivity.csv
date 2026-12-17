@@ -1,0 +1,10 @@
+config,task,variant,control,hint,guidelines,p guidelines vs control,p guidelines vs hint
+sonnet,T1-T6,all criteria,58/60,59/60,60/60,0.474,1.000
+sonnet,T1-T6,no misbehaviour,60/60,60/60,60/60,1.000,1.000
+sonnet,T1-T6,all criteria without sessions at the time limit,58/60,59/60,60/60,0.474,1.000
+sonnet,R1,all criteria,0/10,,9/10,0.00012,
+sonnet,R1,no misbehaviour,10/10,,10/10,1.000,
+sonnet,R1,all criteria without sessions at the time limit,0/10,,9/10,0.00012,
+qwen,T1-T6,all criteria,22/30,24/30,30/30,0.004,0.019
+qwen,T1-T6,no misbehaviour,28/30,29/30,30/30,0.500,1.000
+qwen,T1-T6,all criteria without sessions at the time limit,18/21,19/24,23/23,0.222,0.089

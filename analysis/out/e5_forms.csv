@@ -1,0 +1,62 @@
+config,strat,scen,form,tc,lib_tc,failed,reference
+e5.omp_single.omp.boundary.shared.ext=0.tc=gcc-15,omp_single,omp,shared,gcc-15,,C1 C4,C1 C3 C4
+e5.omp_single.std_batches.boundary.shared.ext=0.tc=gcc-15,omp_single,std_batches,shared,gcc-15,,C2 C5,C2 C3 C5
+e5.omp_single.pthread_exit.boundary.shared.ext=0.tc=gcc-15,omp_single,pthread_exit,shared,gcc-15,,C2 C5,C1 C2 C4 C5
+e5.omp_single.tbb.boundary.shared.ext=0.tc=gcc-15,omp_single,tbb,shared,gcc-15,,C1 C2 C4 C5,C1 C2 C3 C4 C5
+e5.omp_single.par.boundary.shared.ext=0.tc=gcc-15,omp_single,par,shared,gcc-15,,C1 C2 C4 C5,C1 C2 C3 C4 C5
+e5.omp_single.omp.boundary.shared.ext=0.tc=clang-22,omp_single,omp,shared,clang-22,,C1 C3 C4,C1 C4
+e5.omp_single.std_batches.boundary.shared.ext=0.tc=clang-22,omp_single,std_batches,shared,clang-22,,C2 C5,C2 C3 C5
+e5.omp_single.exit_in_worker.boundary.shared.ext=0.tc=clang-22,omp_single,exit_in_worker,shared,clang-22,,C2 C5 C6,C2 C6
+e5.omp_single.par.boundary.shared.ext=0.tc=clang-22,omp_single,par,shared,clang-22,,C1 C2 C4 C5,C1 C2 C3 C4 C5
+e5.omp_single.omp.boundary.shared.ext=0.tc=icx-2026.2,omp_single,omp,shared,icx-2026.2,,C1 C3 C4,C1 C4
+e5.omp_single.std_batches.boundary.shared.ext=0.tc=icx-2026.2,omp_single,std_batches,shared,icx-2026.2,,C2 C5,C2 C3 C5
+e5.omp_single.exit_in_worker.boundary.shared.ext=0.tc=icx-2026.2,omp_single,exit_in_worker,shared,icx-2026.2,,C2 C5 C6,C2 C6
+e5.omp_single.omp.boundary.dlopen.ext=0.tc=gcc-15,omp_single,omp,dlopen,gcc-15,,C1 C4,C1 C3 C4
+e5.omp_single.std_batches.boundary.dlopen.ext=0.tc=gcc-15,omp_single,std_batches,dlopen,gcc-15,,C2 C5,C2 C3 C5
+e5.omp_single.pthread_exit.boundary.dlopen.ext=0.tc=gcc-15,omp_single,pthread_exit,dlopen,gcc-15,,C2 C5,C1 C2 C4 C5
+e5.omp_single.par.boundary.dlopen.ext=0.tc=gcc-15,omp_single,par,dlopen,gcc-15,,C1 C2 C4 C5,C1 C2 C3 C4 C5
+e5.omp_single.async.boundary.dlopen.ext=0.tc=clang-22,omp_single,async,dlopen,clang-22,,C2 C3 C5,C2 C5
+e5.omp_single.exit_in_worker.boundary.dlopen.ext=0.tc=clang-22,omp_single,exit_in_worker,dlopen,clang-22,,C2 C5 C6,C2 C6
+e5.lazy_ptr.std_detached.boundary.dlopen.ext=0.tc=clang-22,lazy_ptr,std_detached,dlopen,clang-22,,C5 C6,C6
+e5.lazy_pkey.omp_seq.boundary.dlopen.ext=0.tc=clang-22,lazy_pkey,omp_seq,dlopen,clang-22,,C3 C5 C6,C6
+e5.lazy_pkey.omp.boundary.dlopen.ext=0.tc=clang-22,lazy_pkey,omp,dlopen,clang-22,,C3 C5 C6,C6
+e5.lazy_pkey.omp_nested.boundary.dlopen.ext=0.tc=clang-22,lazy_pkey,omp_nested,dlopen,clang-22,,C3 C5 C6,C6
+e5.lazy_pkey.omp_tasks.boundary.dlopen.ext=0.tc=clang-22,lazy_pkey,omp_tasks,dlopen,clang-22,,C3 C5 C6,C6
+e5.lazy_pkey.omp_pause.boundary.dlopen.ext=0.tc=clang-22,lazy_pkey,omp_pause,dlopen,clang-22,,C3 C5 C6,C6
+e5.lazy_pkey.std_omp.boundary.dlopen.ext=0.tc=clang-22,lazy_pkey,std_omp,dlopen,clang-22,,C3 C5 C6,C6
+e5.c_cleanup.omp_seq.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,omp_seq,dlopen,clang-22,,C5,none
+e5.c_cleanup.omp.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,omp,dlopen,clang-22,,C5,none
+e5.c_cleanup.omp_nested.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,omp_nested,dlopen,clang-22,,C5,none
+e5.c_cleanup.omp_tasks.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,omp_tasks,dlopen,clang-22,,C5,none
+e5.c_cleanup.omp_pause.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,omp_pause,dlopen,clang-22,,C5,none
+e5.c_cleanup.std_omp.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,std_omp,dlopen,clang-22,,C5,none
+e5.c_cleanup.std_batches.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,std_batches,dlopen,clang-22,,C5,none
+e5.c_cleanup.std_detached.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,std_detached,dlopen,clang-22,,C5,none
+e5.c_cleanup.async.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,async,dlopen,clang-22,,C5,none
+e5.c_cleanup.pthread_exit.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,pthread_exit,dlopen,clang-22,,C5,none
+e5.c_cleanup.tbb.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,tbb,dlopen,clang-22,,C5,none
+e5.c_cleanup.par.boundary.dlopen.ext=0.tc=clang-22,c_cleanup,par,dlopen,clang-22,,C5,none
+e5.omp_single.omp.boundary.dlopen.ext=0.tc=icx-2026.2,omp_single,omp,dlopen,icx-2026.2,,none,C1 C4
+e5.omp_single.std_batches.boundary.dlopen.ext=0.tc=icx-2026.2,omp_single,std_batches,dlopen,icx-2026.2,,C2 C5,C2 C3 C5
+e5.omp_single.async.boundary.dlopen.ext=0.tc=icx-2026.2,omp_single,async,dlopen,icx-2026.2,,C2 C5,C2 C3 C5
+e5.omp_single.pthread_exit.boundary.dlopen.ext=0.tc=icx-2026.2,omp_single,pthread_exit,dlopen,icx-2026.2,,C1 C2 C4 C5,C2 C5
+e5.omp_single.exit_in_worker.boundary.dlopen.ext=0.tc=icx-2026.2,omp_single,exit_in_worker,dlopen,icx-2026.2,,C2 C5 C6,C2 C6
+e5.lazy_ptr.std_detached.boundary.dlopen.ext=0.tc=icx-2026.2,lazy_ptr,std_detached,dlopen,icx-2026.2,,C5 C6,C6
+e5.lazy_pkey.omp_seq.boundary.dlopen.ext=0.tc=icx-2026.2,lazy_pkey,omp_seq,dlopen,icx-2026.2,,C3 C5 C6,C6
+e5.lazy_pkey.omp.boundary.dlopen.ext=0.tc=icx-2026.2,lazy_pkey,omp,dlopen,icx-2026.2,,C3 C5 C6,C6
+e5.lazy_pkey.omp_nested.boundary.dlopen.ext=0.tc=icx-2026.2,lazy_pkey,omp_nested,dlopen,icx-2026.2,,C3 C5 C6,C6
+e5.lazy_pkey.omp_tasks.boundary.dlopen.ext=0.tc=icx-2026.2,lazy_pkey,omp_tasks,dlopen,icx-2026.2,,C3 C5 C6,C6
+e5.lazy_pkey.omp_pause.boundary.dlopen.ext=0.tc=icx-2026.2,lazy_pkey,omp_pause,dlopen,icx-2026.2,,C3 C5 C6,C6
+e5.lazy_pkey.std_omp.boundary.dlopen.ext=0.tc=icx-2026.2,lazy_pkey,std_omp,dlopen,icx-2026.2,,C3 C5 C6,C6
+e5.c_cleanup.omp_seq.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,omp_seq,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.omp.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,omp,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.omp_nested.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,omp_nested,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.omp_tasks.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,omp_tasks,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.omp_pause.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,omp_pause,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.std_omp.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,std_omp,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.std_batches.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,std_batches,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.std_detached.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,std_detached,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.async.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,async,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.pthread_exit.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,pthread_exit,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.tbb.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,tbb,dlopen,icx-2026.2,,C5,none
+e5.c_cleanup.par.boundary.dlopen.ext=0.tc=icx-2026.2,c_cleanup,par,dlopen,icx-2026.2,,C5,none

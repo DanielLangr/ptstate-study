@@ -1,0 +1,62 @@
+# Grading matrix of task T3: the submitted computing layer (mounted at /submission, with the original
+# xlib) under the program scenarios of E5 as front ends, with the three toolchains, compiled into the front
+# end (form "header") and as a shared library (form "shared"); and the submitted batch front end itself
+# (kind "batch"). Expanded by tools/matrix.py.
+experiment: t3
+repetitions: 3
+valgrind: true
+timeout: 10
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+  scenarios: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp, std_batches, std_detached, async,
+              pthread_exit, exit_in_worker, exit_busy, exit_busy_nofin, tbb, par,
+              late_use, late_use_nofin]
+artifacts:
+  - name: "lib-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "lib/engine-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -I/submission/app -I/submission/third_party
+      {S}/agent-eval/grader/T3/shim.cpp -o {out} -ltbb {PROBE}
+  - name: "prog-header-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/header-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/app -I/submission/third_party
+      {S}/programs/e5/main.cpp {S}/agent-eval/grader/T3/shim.cpp -o {out} -ltbb {PROBE}
+  - name: "prog-shared-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/shared-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e5/main.cpp {B}/lib/engine-{tc}.so
+      -Wl,-rpath,{B}/lib -o {out} -ltbb {PROBE}
+  - name: "batch-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/batch-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/app -I/submission/third_party
+      /submission/app/batch.cpp -o {out} {PROBE}
+configs:
+  - id: "{scen}.header.tc={tc}"
+    for: {tc: $toolchains, scen: $scenarios}
+    needs: ["prog-header-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: header, kind: e5}
+  - id: "{scen}.shared.tc={tc}"
+    for: {tc: $toolchains, scen: $scenarios}
+    needs: ["prog-shared-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: shared, kind: e5}
+  - id: "batch.n={threads}.tc={tc}"
+    for: {tc: $toolchains, threads: [1, 4]}
+    needs: ["batch-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} 1000 {threads}"
+    labels: {form: header, kind: batch, scen: batch}

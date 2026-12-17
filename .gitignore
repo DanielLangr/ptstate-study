@@ -1,0 +1,30 @@
+# Build trees and local outputs
+build/
+build-*/
+*.o
+*.a
+*.so
+*.so.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Real-code tasks of the evaluation: third-party code and what is generated from it
+# (agent-eval/real/prepare.sh)
+agent-eval/real/deps/
+agent-eval/tasks/R*/workspace/
+agent-eval/reference/R*/src/
+agent-eval/reference/R*/include/
+agent-eval/reference/R*/utils/
+
+# Results: one's own runs, or the results of the paper fetched with tools/fetch-results.sh (a clone of the
+# repository ptstate-study-results)
+results/

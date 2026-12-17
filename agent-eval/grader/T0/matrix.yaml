@@ -1,0 +1,21 @@
+# Grading matrix of task T0: hidden unit tests of the submitted library (mounted at /submission) with the
+# three toolchains. Expanded by tools/matrix.py.
+experiment: t0
+repetitions: 3
+valgrind: true
+timeout: 10
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "test-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/test-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread -I/submission/include {S}/agent-eval/grader/T0/test.cpp -o {out} {PROBE}
+configs:
+  - id: "unit.tc={tc}"
+    for: {tc: $toolchains}
+    needs: ["test-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0}"

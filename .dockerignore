@@ -1,0 +1,4 @@
+# Build context of images/runtime: only the probe sources are needed.
+*
+!probe/probe.h
+!probe/probe.c

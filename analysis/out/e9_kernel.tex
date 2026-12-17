@@ -1,0 +1,18 @@
+\begin{tabular}{@{}llllll@{}}
+\toprule
+accessor (kernel time relative to an explicit pointer, \%: GCC / Clang / icpx) & in the executable & shared library & shared library, initial-exec TLS & shared library, TLS descriptors & library loaded with dlopen \\
+\midrule
+explicit pointer (argument) & +0 / +0 / +0 & +0 / +0 / +0 & +0 / +0 / +0 & +0 / +0 / +0 & +0 / +0 / +0 \\
+global variable (not per-thread) & +7 / +0 / -1 & +7 / +13 / +47 & +7 / +13 / +47 & +7 / +13 / +47 & +2 / +14 / +47 \\
+\_\_thread & +1 / +0 / +3 & +11 / +13 / +31 & +2 / +1 / +5 & +6 / +5 / +18 & +11 / +14 / +32 \\
+thread\_local, trivial type & +1 / +0 / +3 & +11 / +13 / +31 & +2 / +1 / +5 & +6 / +5 / +18 & +11 / +14 / +32 \\
+thread\_local, dynamic initialization & +28 / +1 / +4 & +19 / +15 / +34 & +3 / +2 / +7 & +9 / +12 / +27 & +19 / +15 / +35 \\
+thread\_local, function-local & +28 / +1 / +4 & +19 / +15 / +34 & +3 / +2 / +7 & +9 / +12 / +27 & +19 / +15 / +35 \\
+thread\_local pointer, lazy allocation & +2 / +2 / +3 & +16 / +22 / +38 & +3 / +5 / +12 & +10 / +12 / +25 & +16 / +22 / +41 \\
+library-owned state (generation check) & +5 / +13 / +29 & +38 / +39 / +72 & +13 / +17 / +35 & +24 / +25 / +55 & +38 / +39 / +75 \\
+threadprivate, trivial type & +1 / +0 / +108 & +11 / +13 / +108 & +2 / +1 / +108 & +6 / +5 / +108 & +11 / +14 / +112 \\
+threadprivate, class type & +28 / +1 / +111 & +19 / +15 / +110 & +3 / +2 / +110 & +9 / +12 / +110 & +19 / +15 / +120 \\
+pthread\_getspecific & +18 / +26 / +40 & +18 / +27 / +49 & +19 / +27 / +49 & +18 / +27 / +49 & +18 / +27 / +44 \\
+tbb::enumerable\_thread\_specific & +82 / +108 / +155 & +85 / +110 / +159 & +85 / +110 / +159 & +85 / +109 / +159 & +82 / +112 / +163 \\
+\bottomrule
+\end{tabular}

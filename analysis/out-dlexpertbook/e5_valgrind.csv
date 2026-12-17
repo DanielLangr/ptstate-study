@@ -1,0 +1,5 @@
+runs with states left and none lost,Valgrind runs,with definitely or indirectly lost blocks of the study,without
+no pointer lost,695,0,695
+global table initialized again (C2 fails),113,55,58
+"state replaced by a repeated per-thread initialization (S1, protocol naive)",13,13,0
+"global table never destroyed, unmapped with the library (Clang, icpx)",2,2,0

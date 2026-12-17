@@ -1,0 +1,28 @@
+# E8: per-thread execution state (RQ7): inheritance of the floating-point environment, signal mask,
+# locale, thread name, and CPU affinity by the threads of each API, and the consequence of threads that
+# register with a runtime and are never unregistered.
+experiment: e8
+repetitions: 5
+valgrind: false
+timeout: 60
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "e8-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/e8-{tc}"
+    cmd: "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e8/main.cpp -o {out} -ltbb {PROBE}"
+configs:
+  - id: "inherit.{src}.{when}.tc={tc}"
+    for: {tc: $toolchains, src: [omp, std_thread, tbb], when: [before, after]}
+    needs: ["e8-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} inherit {src} {when}"
+    labels: {scenario: inherit}
+  - id: "{scen}.{src}.tc={tc}"
+    for: {tc: $toolchains, src: [omp, std_thread, tbb], scen: [register_lazy, register_explicit]}
+    needs: ["e8-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} {src}"
+    labels: {scenario: "{scen}"}

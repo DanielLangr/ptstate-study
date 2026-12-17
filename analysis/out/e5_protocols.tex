@@ -1,0 +1,51 @@
+\begin{tabular}{@{}lll@{}}
+\toprule
+strategy, scenario, protocol & boundary & this protocol \\
+\midrule
+explicit init/fini (not idempotent), OpenMP after sequential use, naive & none & C5 C6 \\
+explicit init/fini (not idempotent), OpenMP regions, naive & none & none \\
+explicit init/fini (not idempotent), OpenMP nested regions, naive & none & C5 C6 \\
+explicit init/fini (not idempotent), OpenMP tasks, naive & none & C5 C6 \\
+explicit init/fini (not idempotent), OpenMP with pause, naive & none & C5 C6 \\
+explicit init/fini (not idempotent), std::threads running OpenMP, naive & none & C5 C6 \\
+explicit init/fini (not idempotent), oneTBB, observer & none & G: C5 C6; C: C6; I: C6 \\
+explicit init/fini (not idempotent), parallel algorithms, observer & none & G: C6; C: C6; I: C5 C6 \\
+explicit init/fini (not idempotent), use after main, naive & C1 C4 & C1 C4 C5 C6 \\
+explicit init/fini (idempotent), OpenMP after sequential use, naive & none & none \\
+explicit init/fini (idempotent), OpenMP regions, naive & none & none \\
+explicit init/fini (idempotent), OpenMP nested regions, naive & none & none \\
+explicit init/fini (idempotent), OpenMP tasks, naive & none & none \\
+explicit init/fini (idempotent), OpenMP with pause, naive & none & none \\
+explicit init/fini (idempotent), std::threads running OpenMP, naive & none & none \\
+explicit init/fini (idempotent), oneTBB, observer & none & C6 \\
+explicit init/fini (idempotent), parallel algorithms, observer & none & G: C5 C6; C: C6; I: C6 \\
+explicit init/fini (idempotent), use after main, naive & C1 C4 & C1 C4 \\
+init/fini with orphaned omp single, OpenMP after sequential use, naive & C2 C3 C6 & G: C2 C5 C6; C: C1 C2 C4 C5 C6; I: C1 C2 C4 C5 C6 \\
+init/fini with orphaned omp single, OpenMP regions, naive & G: C1 C3 C4; C: C1 C4; I: C1 C4 & G: none; C: C1 C4; I: C1 C4 \\
+init/fini with orphaned omp single, OpenMP nested regions, naive & C2 C3 C6 & G: C1 C2 C4 C5 C6; C: C1 C2 C3 C4 C5 C6; I: C1 C2 C3 C4 C5 C6 \\
+init/fini with orphaned omp single, OpenMP tasks, naive & G: C1 C3 C5 C6; C: C1 C3 C6; I: C1 C3 C6 & C2 C5 C6 \\
+init/fini with orphaned omp single, OpenMP with pause, naive & C2 C3 C6 & G: C1 C2 C4 C5 C6; C: C2 C5 C6; I: C1 C2 C4 C5 C6 \\
+init/fini with orphaned omp single, std::threads running OpenMP, naive & C2 C3 C5 C6 & G: C1 C2 C3 C4 C5 C6; C: C1 C2 C4 C5 C6; I: C1 C2 C4 C5 C6 \\
+init/fini with orphaned omp single, oneTBB, observer & C1 C2 C3 C4 C5 & G: C2 C3 C5 C6; C: C2 C3 C5 C6; I: C2 C5 C6 \\
+init/fini with orphaned omp single, parallel algorithms, observer & G: C1 C2 C3 C4 C5; C: C1 C2 C3 C4 C5; I: C1 C2 C4 C5 & G: C2 C3 C5 C6; C: C2 C5 C6; I: C2 C5 C6 \\
+init/fini with orphaned omp single, use after main, naive & C2 C3 C6 & G: C1 C2 C3 C4 C5 C6; C: C1 C2 C4 C5 C6; I: C1 C2 C4 C5 C6 \\
+lazy \_\_thread pointer + explicit cleanup, OpenMP after sequential use, naive & none & none \\
+lazy \_\_thread pointer + explicit cleanup, OpenMP regions, naive & none & none \\
+lazy \_\_thread pointer + explicit cleanup, OpenMP nested regions, naive & none & none \\
+lazy \_\_thread pointer + explicit cleanup, OpenMP tasks, naive & none & none \\
+lazy \_\_thread pointer + explicit cleanup, OpenMP with pause, naive & none & none \\
+lazy \_\_thread pointer + explicit cleanup, std::threads running OpenMP, naive & none & none \\
+lazy \_\_thread pointer + explicit cleanup, oneTBB, observer & none & C6 \\
+lazy \_\_thread pointer + explicit cleanup, parallel algorithms, observer & none & G: C5 C6; C: C6; I: C6 \\
+lazy \_\_thread pointer + explicit cleanup, use after main, naive & C6 & C6 \\
+thread\_local + global ensure + reset, OpenMP after sequential use, naive & G: C6; C: none; I: none & G: C6; C: none; I: none \\
+thread\_local + global ensure + reset, OpenMP regions, naive & G: C6; C: none; I: none & G: C6; C: none; I: none \\
+thread\_local + global ensure + reset, OpenMP nested regions, naive & G: C6; C: none; I: none & G: C6; C: none; I: none \\
+thread\_local + global ensure + reset, OpenMP tasks, naive & G: C6; C: none; I: none & G: C6; C: none; I: none \\
+thread\_local + global ensure + reset, OpenMP with pause, naive & none & none \\
+thread\_local + global ensure + reset, std::threads running OpenMP, naive & G: C6; C: none; I: none & G: C6; C: none; I: none \\
+thread\_local + global ensure + reset, oneTBB, observer & G: C6; C: C5 C6; I: C5 C6 & C6 \\
+thread\_local + global ensure + reset, parallel algorithms, observer & G: C5 C6; C: C6; I: C6 & G: C6; C: C5 C6; I: C6 \\
+thread\_local + global ensure + reset, use after main, naive & G: C1 C4 C6; C: C1 C4; I: C1 C4 & G: C1 C4 C6; C: C1 C4; I: C1 C4 \\
+\bottomrule
+\end{tabular}

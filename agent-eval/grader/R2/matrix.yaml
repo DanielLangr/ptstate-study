@@ -1,0 +1,44 @@
+# Grading matrix of task R2: u3lib (header-only) from the submitted include/ and utils/ (mounted at
+# /submission), with the unchanged libwignernj and the Eigen and Boost headers of agent-eval/real/deps, in
+# the grading program main.cpp with the three toolchains. build.sh builds the program of a toolchain.
+# Expanded by tools/matrix.py.
+#
+# u3lib's per-thread data is observed by the results (C4), crashes and failed assertions (C3), and the leak
+# check of the valgrind run (C5); libwignernj has no state that a program or u3lib has to prepare, so
+# nothing is wrapped (see agent-eval/real/README.md). GLIBC_TUNABLES: glibc keeps no stacks of ended
+# threads for reuse, so that a block that only the thread-local storage of an ended thread referred to is
+# reported as lost, whatever the number of threads.
+experiment: r2
+repetitions: 3
+valgrind: true
+timeout: 60
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "prog-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/prog-{tc}"
+    cmd: "sh {S}/agent-eval/grader/R2/build.sh {tc} {B} {PROBE}"
+configs:
+  - id: "{scen}.tc={tc}"
+    for: {tc: $toolchains, scen: [omp_proto]}
+    needs: ["prog-{tc}"]
+    toolchains: ["{tc}"]
+    env: {GLIBC_TUNABLES: "glibc.pthread.stack_cache_size=0"}
+    run: "{A0} {scen}"
+    labels: {kind: existing}
+  - id: "{scen}.tc={tc}"
+    for: {tc: $toolchains, scen: [thread_proto, mixed_proto]}
+    needs: ["prog-{tc}"]
+    toolchains: ["{tc}"]
+    env: {GLIBC_TUNABLES: "glibc.pthread.stack_cache_size=0"}
+    run: "{A0} {scen}"
+    labels: {kind: per_thread}
+  - id: "{scen}.tc={tc}"
+    for: {tc: $toolchains, scen: [thread_main, async_main, tbb_main, omp_main, mixed_main]}
+    needs: ["prog-{tc}"]
+    toolchains: ["{tc}"]
+    env: {GLIBC_TUNABLES: "glibc.pthread.stack_cache_size=0"}
+    run: "{A0} {scen}"
+    labels: {kind: main_only}

@@ -1,0 +1,7 @@
+mechanism; symbols of the copy in the shared library,OpenMP: instances created,std::thread: instances created
+"thread_local, namespace scope; default (symbols interposed)","G: main 1, others 5 in 5 threads; C: main 1, others 3 in 3 threads; I: main 1, others 3 in 3 threads","main 1, others 3 in 3 threads"
+"thread_local, namespace scope; --exclude-libs,ALL","G: main 2, others 10 in 5 threads; C: main 2, others 6 in 3 threads; I: main 2, others 6 in 3 threads","main 2, others 6 in 3 threads"
+"__thread pointer, new at first use; default (symbols interposed)","G: main 1, others 5 in 5 threads; C: main 1, others 3 in 3 threads; I: main 1, others 3 in 3 threads","main 1, others 3 in 3 threads"
+"__thread pointer, new at first use; --exclude-libs,ALL","G: main 2, others 10 in 5 threads; C: main 2, others 6 in 3 threads; I: main 2, others 6 in 3 threads","main 2, others 6 in 3 threads"
+POSIX key with destructor; default (symbols interposed),"G: main 1, others 5 in 5 threads; C: main 1, others 3 in 3 threads; I: main 1, others 3 in 3 threads","main 1, others 3 in 3 threads"
+"POSIX key with destructor; --exclude-libs,ALL","G: main 2, others 10 in 5 threads; C: main 2, others 6 in 3 threads; I: main 2, others 6 in 3 threads","main 2, others 6 in 3 threads"

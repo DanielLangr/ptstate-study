@@ -1,0 +1,15 @@
+\begin{tabular}{@{}llllll@{}}
+\toprule
+ & API-level threads or tasks & OS threads created & terminated during process exit & left running at process exit & same for all toolchains \\
+\midrule
+std::thread & 12 & 12 & 0 & 0 & yes \\
+std::jthread & 12 & 12 & 0 & 0 & yes \\
+std::async(launch::async) & 9 & 8 & 0 & 0 & yes \\
+std::async(launch::deferred) & 5 & 0 & 0 & 0 & yes \\
+pthread\_create & 8 & 8 & 0 & 0 & yes \\
+std::for\_each(par) & 65 & 15 & 4-15 & 0-11 & no \\
+tbb::parallel\_for & 193 & 15 & 6-14 & 1-9 & no \\
+tbb::task\_arena(3) & 193 & 2 & 1-2 & 0-1 & yes \\
+tbb::parallel\_for + tbb::finalize & 193 & 15 & 0 & 0 & yes \\
+\bottomrule
+\end{tabular}

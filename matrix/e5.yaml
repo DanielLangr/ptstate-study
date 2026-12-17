@@ -1,0 +1,105 @@
+# E5: strategies for per-thread state x program scenarios (RQ5). A library with one strategy of
+# libs/e5/strategies.hpp, compiled into the program (form "header") or as a shared library (form
+# "shared"; loaded with dlopen: form "dlopen"; built by another toolchain than the program: form "mixed"),
+# is used by a program scenario of programs/e5/main.cpp that follows the protocol the strategy requires.
+# With ext=1, releasing the per-thread state has an external effect (criterion C7).
+experiment: e5
+repetitions: 3
+valgrind: true
+# A run takes well under 2 s, also under valgrind; the short timeout keeps the deadlocked configurations cheap.
+timeout: 10
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+  strategies: [explicit, explicit_idem, omp_single, lazy_ptr, lazy_tl, lazy_pkey, owned, owned_gen, c_cleanup,
+               tl_reset, adapter, tbb_ets]
+  scenarios: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp, std_batches, std_detached, async,
+              pthread_exit, exit_in_worker, exit_busy, exit_busy_nofin, tbb, par,
+              late_use, late_use_nofin]
+  # Strategies of the validation sweep (candidates for the guidelines): also with a library and a program
+  # built by different toolchains.
+  sweep: [owned_gen, adapter, tbb_ets]
+artifacts:
+  - name: "lib-{strat}-{ext}-{tc}"
+    for: {tc: $toolchains, strat: $strategies, ext: [0, 1]}
+    toolchain: "{tc}"
+    out: "lib/{strat}-{ext}-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_STRAT_{strat}
+      $([ {ext} = 1 ] && echo -DPTS_EXT) {S}/libs/e5/lib.cpp -o {out} -ltbb {PROBE}
+  - name: "prog-header-{strat}-{ext}-{tc}"
+    for: {tc: $toolchains, strat: $strategies, ext: [0, 1]}
+    toolchain: "{tc}"
+    out: "bin/header-{strat}-{ext}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DFORM_HEADER -DPTS_STRAT_{strat}
+      $([ {ext} = 1 ] && echo -DPTS_EXT) {S}/programs/e5/main.cpp -o {out} -ltbb {PROBE}
+  - name: "prog-shared-{strat}-{ext}-{tc}"
+    for: {tc: $toolchains, strat: $strategies, ext: [0, 1]}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/shared-{strat}-{ext}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e5/main.cpp {B}/lib/{strat}-{ext}-{tc}.so
+      -Wl,-rpath,{B}/lib -o {out} -ltbb {PROBE}
+  - name: "prog-dlopen-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/dlopen-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DFORM_DLOPEN {S}/programs/e5/main.cpp -o {out} -ltbb -ldl
+      {PROBE}
+  - name: "prog-mixed-{strat}-{lib_tc}-{tc}"
+    for: {tc: $toolchains, lib_tc: $toolchains, strat: $sweep}
+    where: "lib_tc != tc"
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/mixed-{strat}-{lib_tc}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e5/main.cpp {B}/lib/{strat}-0-{lib_tc}.so
+      -Wl,-rpath,{B}/lib -Wl,--allow-shlib-undefined -o {out} -ltbb {PROBE}
+configs:
+  # Main design: all strategies x scenarios x protocols x toolchains, form header, without external effect.
+  # Protocols other than "boundary" only where they differ: "naive" for OpenMP scenarios and "observer"
+  # for oneTBB and the parallel algorithms, both only for strategies with per-thread calls.
+  - id: "{strat}.{scen}.{proto}.header.ext=0.tc={tc}"
+    for: {tc: $toolchains, strat: $strategies, scen: $scenarios, proto: [boundary, naive, observer]}
+    where: >-
+      proto == 'boundary' or
+      (strat in ('explicit', 'explicit_idem', 'omp_single', 'c_cleanup', 'tl_reset') and
+       ((proto == 'naive' and scen.startswith('omp') or proto == 'naive' and scen in ('std_omp', 'late_use')) or
+        (proto == 'observer' and scen in ('tbb', 'par'))))
+    needs: ["prog-header-{strat}-0-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} {proto}"
+    labels: {form: header, ext: "0"}
+  # Form: shared library, protocol "boundary".
+  - id: "{strat}.{scen}.boundary.shared.ext=0.tc={tc}"
+    for: {tc: $toolchains, strat: $strategies, scen: $scenarios}
+    needs: ["prog-shared-{strat}-0-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: shared, ext: "0", proto: boundary}
+  # External effect at finalization: all toolchains, header, protocol "boundary".
+  - id: "{strat}.{scen}.boundary.header.ext=1.tc={tc}"
+    for: {tc: $toolchains, strat: $strategies, scen: $scenarios}
+    needs: ["prog-header-{strat}-1-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: header, ext: "1", proto: boundary}
+  # Form: shared library loaded with dlopen at the start of main and unloaded at its end (so without the
+  # scenarios in which the library is used after main or while the process exits).
+  - id: "{strat}.{scen}.boundary.dlopen.ext=0.tc={tc}"
+    for: {tc: $toolchains, strat: $strategies, scen: $scenarios}
+    where: "scen not in ('late_use', 'late_use_nofin', 'exit_busy', 'exit_busy_nofin')"
+    needs: ["prog-dlopen-{tc}", "lib-{strat}-0-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary {A1}"
+    labels: {form: dlopen, ext: "0", proto: boundary}
+  # Validation sweep: shared library built by another toolchain than the program (tc: the program's).
+  - id: "{strat}.{scen}.boundary.mixed.ext=0.lib={lib_tc}.tc={tc}"
+    for: {tc: $toolchains, lib_tc: $toolchains, strat: $sweep, scen: $scenarios}
+    where: "lib_tc != tc"
+    needs: ["prog-mixed-{strat}-{lib_tc}-{tc}"]
+    toolchains: ["{lib_tc}", "{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: mixed, ext: "0", proto: boundary}

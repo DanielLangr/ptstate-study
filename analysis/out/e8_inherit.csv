@@ -1,0 +1,7 @@
+threads other than the main one see the main thread's,"OpenMP, set before the threads exist","OpenMP, set after","std::thread, set before the threads exist","std::thread, set after","oneTBB, set before the threads exist","oneTBB, set after"
+rounding mode,yes,G: no; C: yes; I: yes,yes,yes,yes,no
+FTZ/DAZ flags (MXCSR),G: yes; C: yes; I: on at program start,G: no; C: yes; I: on at program start,G: yes; C: yes; I: on at program start,G: yes; C: yes; I: on at program start,G: yes; C: yes; I: on at program start,G: no; C: no; I: on at program start
+signal mask,yes,no,yes,yes,yes,no
+locale (uselocale),no,no,no,no,no,no
+thread name,G: yes; C: yes; I: no,no,yes,yes,yes,no
+CPU affinity,yes,no,yes,yes,yes,no

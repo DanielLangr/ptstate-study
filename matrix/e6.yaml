@@ -1,0 +1,38 @@
+# E6: nested libraries (RQ5): a synthetic stack mimicking LSU3shell -> SU3lib -> WIGXJPF. Library B
+# (libs/e6/b.cpp) has explicit global and per-thread functions; library A (libs/e6/a.cpp) wraps them in
+# orphaned "omp single" constructs (variant single) or owns B's per-thread state as an adapter (variant
+# adapter). Both are shared libraries; all three parts are built with the same toolchain.
+experiment: e6
+repetitions: 5
+valgrind: true
+timeout: 15
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "b-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "lib/libb-{tc}.so"
+    cmd: "$CXX -std=c++20 -O2 -g -fPIC -shared {S}/libs/e6/b.cpp -o {out} {PROBE}"
+  - name: "a-{variant}-{tc}"
+    for: {tc: $toolchains, variant: [single, adapter]}
+    toolchain: "{tc}"
+    stage: 2
+    out: "lib/liba-{variant}-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_A_$(echo {variant} | tr a-z A-Z)
+      {S}/libs/e6/a.cpp {B}/lib/libb-{tc}.so -Wl,-rpath,{B}/lib -o {out} {PROBE}
+  - name: "prog-{variant}-{tc}"
+    for: {tc: $toolchains, variant: [single, adapter]}
+    toolchain: "{tc}"
+    stage: 3
+    out: "bin/{variant}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e6/main.cpp {B}/lib/liba-{variant}-{tc}.so
+      {B}/lib/libb-{tc}.so -Wl,-rpath,{B}/lib -o {out} {PROBE}
+configs:
+  - id: "{variant}.{src}.{b_use}.tc={tc}"
+    for: {tc: $toolchains, variant: [single, adapter], src: [omp, std_thread], b_use: [a_only, direct]}
+    needs: ["prog-{variant}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {src} $([ {b_use} = direct ] && echo direct)"

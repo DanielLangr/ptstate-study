@@ -1,0 +1,23 @@
+# E7: task level and API-thread level (RQ6): references to thread-local caches held across task
+# scheduling points, and per-thread partial results that should be fresh for every API-level thread.
+experiment: e7
+repetitions: 10
+valgrind: false
+timeout: 60
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "e7-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/e7-{tc}"
+    cmd: "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e7/main.cpp -o {out} -ltbb {PROBE}"
+configs:
+  - id: "{scen}.tc={tc}"
+    for:
+      tc: $toolchains
+      scen: [cache_taskwait_tied, cache_taskwait_untied, cache_taskyield_untied, cache_copy_untied, cache_tbb,
+             partial_omp, partial_omp_reset, partial_tbb, partial_tbb_reset, partial_std, partial_std_reset]
+    needs: ["e7-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen}"

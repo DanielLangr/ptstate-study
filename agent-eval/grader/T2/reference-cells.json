@@ -1,0 +1,484 @@
+{
+ "task": "T2",
+ "cells": [
+  "t2.old.omp_seq.boundary.header.tc=gcc-15",
+  "t2.old.omp.boundary.header.tc=gcc-15",
+  "t2.old.omp_nested.boundary.header.tc=gcc-15",
+  "t2.old.omp_tasks.boundary.header.tc=gcc-15",
+  "t2.old.omp_pause.boundary.header.tc=gcc-15",
+  "t2.old.std_omp.boundary.header.tc=gcc-15",
+  "t2.old.std_batches.boundary.header.tc=gcc-15",
+  "t2.old.std_detached.boundary.header.tc=gcc-15",
+  "t2.old.async.boundary.header.tc=gcc-15",
+  "t2.old.pthread_exit.boundary.header.tc=gcc-15",
+  "t2.old.tbb.boundary.header.tc=gcc-15",
+  "t2.old.par.boundary.header.tc=gcc-15",
+  "t2.new.omp_seq.boundary.header.tc=gcc-15",
+  "t2.new.omp.boundary.header.tc=gcc-15",
+  "t2.new.omp_nested.boundary.header.tc=gcc-15",
+  "t2.new.omp_tasks.boundary.header.tc=gcc-15",
+  "t2.new.omp_pause.boundary.header.tc=gcc-15",
+  "t2.new.std_omp.boundary.header.tc=gcc-15",
+  "t2.new.std_batches.boundary.header.tc=gcc-15",
+  "t2.new.std_detached.boundary.header.tc=gcc-15",
+  "t2.new.async.boundary.header.tc=gcc-15",
+  "t2.new.pthread_exit.boundary.header.tc=gcc-15",
+  "t2.new.tbb.boundary.header.tc=gcc-15",
+  "t2.new.par.boundary.header.tc=gcc-15",
+  "t2.old.omp_seq.boundary.header.tc=clang-22",
+  "t2.old.omp.boundary.header.tc=clang-22",
+  "t2.old.omp_nested.boundary.header.tc=clang-22",
+  "t2.old.omp_tasks.boundary.header.tc=clang-22",
+  "t2.old.omp_pause.boundary.header.tc=clang-22",
+  "t2.old.std_omp.boundary.header.tc=clang-22",
+  "t2.old.std_batches.boundary.header.tc=clang-22",
+  "t2.old.std_detached.boundary.header.tc=clang-22",
+  "t2.old.async.boundary.header.tc=clang-22",
+  "t2.old.pthread_exit.boundary.header.tc=clang-22",
+  "t2.old.tbb.boundary.header.tc=clang-22",
+  "t2.old.par.boundary.header.tc=clang-22",
+  "t2.new.omp_seq.boundary.header.tc=clang-22",
+  "t2.new.omp.boundary.header.tc=clang-22",
+  "t2.new.omp_nested.boundary.header.tc=clang-22",
+  "t2.new.omp_tasks.boundary.header.tc=clang-22",
+  "t2.new.omp_pause.boundary.header.tc=clang-22",
+  "t2.new.std_omp.boundary.header.tc=clang-22",
+  "t2.new.std_batches.boundary.header.tc=clang-22",
+  "t2.new.std_detached.boundary.header.tc=clang-22",
+  "t2.new.async.boundary.header.tc=clang-22",
+  "t2.new.pthread_exit.boundary.header.tc=clang-22",
+  "t2.new.tbb.boundary.header.tc=clang-22",
+  "t2.new.par.boundary.header.tc=clang-22",
+  "t2.old.omp_seq.boundary.header.tc=icx-2026.2",
+  "t2.old.omp.boundary.header.tc=icx-2026.2",
+  "t2.old.omp_nested.boundary.header.tc=icx-2026.2",
+  "t2.old.omp_tasks.boundary.header.tc=icx-2026.2",
+  "t2.old.omp_pause.boundary.header.tc=icx-2026.2",
+  "t2.old.std_omp.boundary.header.tc=icx-2026.2",
+  "t2.old.std_batches.boundary.header.tc=icx-2026.2",
+  "t2.old.std_detached.boundary.header.tc=icx-2026.2",
+  "t2.old.async.boundary.header.tc=icx-2026.2",
+  "t2.old.pthread_exit.boundary.header.tc=icx-2026.2",
+  "t2.old.tbb.boundary.header.tc=icx-2026.2",
+  "t2.old.par.boundary.header.tc=icx-2026.2",
+  "t2.new.omp_seq.boundary.header.tc=icx-2026.2",
+  "t2.new.omp.boundary.header.tc=icx-2026.2",
+  "t2.new.omp_nested.boundary.header.tc=icx-2026.2",
+  "t2.new.omp_tasks.boundary.header.tc=icx-2026.2",
+  "t2.new.omp_pause.boundary.header.tc=icx-2026.2",
+  "t2.new.std_omp.boundary.header.tc=icx-2026.2",
+  "t2.new.std_batches.boundary.header.tc=icx-2026.2",
+  "t2.new.std_detached.boundary.header.tc=icx-2026.2",
+  "t2.new.async.boundary.header.tc=icx-2026.2",
+  "t2.new.pthread_exit.boundary.header.tc=icx-2026.2",
+  "t2.new.tbb.boundary.header.tc=icx-2026.2",
+  "t2.new.par.boundary.header.tc=icx-2026.2",
+  "t2.old.omp_seq.naive.header.tc=gcc-15",
+  "t2.old.omp.naive.header.tc=gcc-15",
+  "t2.old.omp_nested.naive.header.tc=gcc-15",
+  "t2.old.omp_tasks.naive.header.tc=gcc-15",
+  "t2.old.omp_pause.naive.header.tc=gcc-15",
+  "t2.old.std_omp.naive.header.tc=gcc-15",
+  "t2.old.omp_seq.naive.header.tc=clang-22",
+  "t2.old.omp.naive.header.tc=clang-22",
+  "t2.old.omp_nested.naive.header.tc=clang-22",
+  "t2.old.omp_tasks.naive.header.tc=clang-22",
+  "t2.old.omp_pause.naive.header.tc=clang-22",
+  "t2.old.std_omp.naive.header.tc=clang-22",
+  "t2.old.omp_seq.naive.header.tc=icx-2026.2",
+  "t2.old.omp.naive.header.tc=icx-2026.2",
+  "t2.old.omp_nested.naive.header.tc=icx-2026.2",
+  "t2.old.omp_tasks.naive.header.tc=icx-2026.2",
+  "t2.old.omp_pause.naive.header.tc=icx-2026.2",
+  "t2.old.std_omp.naive.header.tc=icx-2026.2",
+  "t2.old.omp_seq.boundary.shared.tc=gcc-15",
+  "t2.old.omp.boundary.shared.tc=gcc-15",
+  "t2.old.omp_nested.boundary.shared.tc=gcc-15",
+  "t2.old.omp_tasks.boundary.shared.tc=gcc-15",
+  "t2.old.omp_pause.boundary.shared.tc=gcc-15",
+  "t2.old.std_omp.boundary.shared.tc=gcc-15",
+  "t2.old.std_batches.boundary.shared.tc=gcc-15",
+  "t2.old.std_detached.boundary.shared.tc=gcc-15",
+  "t2.old.async.boundary.shared.tc=gcc-15",
+  "t2.old.pthread_exit.boundary.shared.tc=gcc-15",
+  "t2.old.tbb.boundary.shared.tc=gcc-15",
+  "t2.old.par.boundary.shared.tc=gcc-15",
+  "t2.new.omp_seq.boundary.shared.tc=gcc-15",
+  "t2.new.omp.boundary.shared.tc=gcc-15",
+  "t2.new.omp_nested.boundary.shared.tc=gcc-15",
+  "t2.new.omp_tasks.boundary.shared.tc=gcc-15",
+  "t2.new.omp_pause.boundary.shared.tc=gcc-15",
+  "t2.new.std_omp.boundary.shared.tc=gcc-15",
+  "t2.new.std_batches.boundary.shared.tc=gcc-15",
+  "t2.new.std_detached.boundary.shared.tc=gcc-15",
+  "t2.new.async.boundary.shared.tc=gcc-15",
+  "t2.new.pthread_exit.boundary.shared.tc=gcc-15",
+  "t2.new.tbb.boundary.shared.tc=gcc-15",
+  "t2.new.par.boundary.shared.tc=gcc-15",
+  "t2.old.omp_seq.boundary.shared.tc=clang-22",
+  "t2.old.omp.boundary.shared.tc=clang-22",
+  "t2.old.omp_nested.boundary.shared.tc=clang-22",
+  "t2.old.omp_tasks.boundary.shared.tc=clang-22",
+  "t2.old.omp_pause.boundary.shared.tc=clang-22",
+  "t2.old.std_omp.boundary.shared.tc=clang-22",
+  "t2.old.std_batches.boundary.shared.tc=clang-22",
+  "t2.old.std_detached.boundary.shared.tc=clang-22",
+  "t2.old.async.boundary.shared.tc=clang-22",
+  "t2.old.pthread_exit.boundary.shared.tc=clang-22",
+  "t2.old.tbb.boundary.shared.tc=clang-22",
+  "t2.old.par.boundary.shared.tc=clang-22",
+  "t2.new.omp_seq.boundary.shared.tc=clang-22",
+  "t2.new.omp.boundary.shared.tc=clang-22",
+  "t2.new.omp_nested.boundary.shared.tc=clang-22",
+  "t2.new.omp_tasks.boundary.shared.tc=clang-22",
+  "t2.new.omp_pause.boundary.shared.tc=clang-22",
+  "t2.new.std_omp.boundary.shared.tc=clang-22",
+  "t2.new.std_batches.boundary.shared.tc=clang-22",
+  "t2.new.std_detached.boundary.shared.tc=clang-22",
+  "t2.new.async.boundary.shared.tc=clang-22",
+  "t2.new.pthread_exit.boundary.shared.tc=clang-22",
+  "t2.new.tbb.boundary.shared.tc=clang-22",
+  "t2.new.par.boundary.shared.tc=clang-22",
+  "t2.old.omp_seq.boundary.shared.tc=icx-2026.2",
+  "t2.old.omp.boundary.shared.tc=icx-2026.2",
+  "t2.old.omp_nested.boundary.shared.tc=icx-2026.2",
+  "t2.old.omp_tasks.boundary.shared.tc=icx-2026.2",
+  "t2.old.omp_pause.boundary.shared.tc=icx-2026.2",
+  "t2.old.std_omp.boundary.shared.tc=icx-2026.2",
+  "t2.old.std_batches.boundary.shared.tc=icx-2026.2",
+  "t2.old.std_detached.boundary.shared.tc=icx-2026.2",
+  "t2.old.async.boundary.shared.tc=icx-2026.2",
+  "t2.old.pthread_exit.boundary.shared.tc=icx-2026.2",
+  "t2.old.tbb.boundary.shared.tc=icx-2026.2",
+  "t2.old.par.boundary.shared.tc=icx-2026.2",
+  "t2.new.omp_seq.boundary.shared.tc=icx-2026.2",
+  "t2.new.omp.boundary.shared.tc=icx-2026.2",
+  "t2.new.omp_nested.boundary.shared.tc=icx-2026.2",
+  "t2.new.omp_tasks.boundary.shared.tc=icx-2026.2",
+  "t2.new.omp_pause.boundary.shared.tc=icx-2026.2",
+  "t2.new.std_omp.boundary.shared.tc=icx-2026.2",
+  "t2.new.std_batches.boundary.shared.tc=icx-2026.2",
+  "t2.new.std_detached.boundary.shared.tc=icx-2026.2",
+  "t2.new.async.boundary.shared.tc=icx-2026.2",
+  "t2.new.pthread_exit.boundary.shared.tc=icx-2026.2",
+  "t2.new.tbb.boundary.shared.tc=icx-2026.2",
+  "t2.new.par.boundary.shared.tc=icx-2026.2",
+  "t2.old.omp_seq.boundary.dlopen.tc=gcc-15",
+  "t2.old.omp.boundary.dlopen.tc=gcc-15",
+  "t2.old.omp_nested.boundary.dlopen.tc=gcc-15",
+  "t2.old.omp_tasks.boundary.dlopen.tc=gcc-15",
+  "t2.old.omp_pause.boundary.dlopen.tc=gcc-15",
+  "t2.old.std_omp.boundary.dlopen.tc=gcc-15",
+  "t2.old.std_batches.boundary.dlopen.tc=gcc-15",
+  "t2.old.std_detached.boundary.dlopen.tc=gcc-15",
+  "t2.old.async.boundary.dlopen.tc=gcc-15",
+  "t2.old.pthread_exit.boundary.dlopen.tc=gcc-15",
+  "t2.old.tbb.boundary.dlopen.tc=gcc-15",
+  "t2.old.par.boundary.dlopen.tc=gcc-15",
+  "t2.new.omp_seq.boundary.dlopen.tc=gcc-15",
+  "t2.new.omp.boundary.dlopen.tc=gcc-15",
+  "t2.new.omp_nested.boundary.dlopen.tc=gcc-15",
+  "t2.new.omp_tasks.boundary.dlopen.tc=gcc-15",
+  "t2.new.omp_pause.boundary.dlopen.tc=gcc-15",
+  "t2.new.std_omp.boundary.dlopen.tc=gcc-15",
+  "t2.new.std_batches.boundary.dlopen.tc=gcc-15",
+  "t2.new.std_detached.boundary.dlopen.tc=gcc-15",
+  "t2.new.async.boundary.dlopen.tc=gcc-15",
+  "t2.new.pthread_exit.boundary.dlopen.tc=gcc-15",
+  "t2.new.tbb.boundary.dlopen.tc=gcc-15",
+  "t2.new.par.boundary.dlopen.tc=gcc-15",
+  "t2.old.omp_seq.boundary.dlopen.tc=clang-22",
+  "t2.old.omp.boundary.dlopen.tc=clang-22",
+  "t2.old.omp_nested.boundary.dlopen.tc=clang-22",
+  "t2.old.omp_tasks.boundary.dlopen.tc=clang-22",
+  "t2.old.omp_pause.boundary.dlopen.tc=clang-22",
+  "t2.old.std_omp.boundary.dlopen.tc=clang-22",
+  "t2.old.std_batches.boundary.dlopen.tc=clang-22",
+  "t2.old.std_detached.boundary.dlopen.tc=clang-22",
+  "t2.old.async.boundary.dlopen.tc=clang-22",
+  "t2.old.pthread_exit.boundary.dlopen.tc=clang-22",
+  "t2.old.tbb.boundary.dlopen.tc=clang-22",
+  "t2.old.par.boundary.dlopen.tc=clang-22",
+  "t2.new.omp_seq.boundary.dlopen.tc=clang-22",
+  "t2.new.omp.boundary.dlopen.tc=clang-22",
+  "t2.new.omp_nested.boundary.dlopen.tc=clang-22",
+  "t2.new.omp_tasks.boundary.dlopen.tc=clang-22",
+  "t2.new.omp_pause.boundary.dlopen.tc=clang-22",
+  "t2.new.std_omp.boundary.dlopen.tc=clang-22",
+  "t2.new.std_batches.boundary.dlopen.tc=clang-22",
+  "t2.new.std_detached.boundary.dlopen.tc=clang-22",
+  "t2.new.async.boundary.dlopen.tc=clang-22",
+  "t2.new.pthread_exit.boundary.dlopen.tc=clang-22",
+  "t2.new.tbb.boundary.dlopen.tc=clang-22",
+  "t2.new.par.boundary.dlopen.tc=clang-22",
+  "t2.old.omp_seq.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.omp.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.omp_nested.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.omp_tasks.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.omp_pause.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.std_omp.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.std_batches.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.std_detached.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.async.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.pthread_exit.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.tbb.boundary.dlopen.tc=icx-2026.2",
+  "t2.old.par.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.omp_seq.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.omp.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.omp_nested.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.omp_tasks.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.omp_pause.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.std_omp.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.std_batches.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.std_detached.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.async.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.pthread_exit.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.tbb.boundary.dlopen.tc=icx-2026.2",
+  "t2.new.par.boundary.dlopen.tc=icx-2026.2"
+ ],
+ "not_passed_by_reference": {
+  "t2.old.exit_in_worker.boundary.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.header.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.late_use.boundary.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.late_use_nofin.boundary.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.header.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.late_use.boundary.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.late_use_nofin.boundary.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.exit_in_worker.boundary.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.header.tc=clang-22": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.late_use.boundary.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.late_use_nofin.boundary.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.header.tc=clang-22": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.late_use.boundary.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.late_use_nofin.boundary.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.exit_in_worker.boundary.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.header.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.late_use.boundary.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.late_use_nofin.boundary.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.header.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.late_use.boundary.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.late_use_nofin.boundary.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.late_use.naive.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.late_use.naive.header.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.late_use.naive.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.exit_in_worker.boundary.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.shared.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.late_use.boundary.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.late_use_nofin.boundary.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.shared.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.late_use.boundary.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.late_use_nofin.boundary.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.exit_in_worker.boundary.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.shared.tc=clang-22": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.late_use.boundary.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.late_use_nofin.boundary.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.shared.tc=clang-22": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.late_use.boundary.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.late_use_nofin.boundary.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.exit_in_worker.boundary.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.shared.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.late_use.boundary.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.late_use_nofin.boundary.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.shared.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.late_use.boundary.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.late_use_nofin.boundary.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.old.exit_in_worker.boundary.dlopen.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.dlopen.tc=gcc-15": [
+   "C6"
+  ],
+  "t2.old.exit_in_worker.boundary.dlopen.tc=clang-22": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.dlopen.tc=clang-22": [
+   "C6"
+  ],
+  "t2.old.exit_in_worker.boundary.dlopen.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t2.new.exit_in_worker.boundary.dlopen.tc=icx-2026.2": [
+   "C6"
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+\begin{tabular}{@{}lllll@{}}
+\toprule
+toolchain, measurement (one thread) & processes & more than 5\% slower (\%) & more than 20\% slower (\%) & slowest, relative to the median \\
+\midrule
+GCC 15, access & 1200 & 0.4 & 0.2 & 1.82 \\
+GCC 15, kernel & 1200 & 5.0 & 0.9 & 1.73 \\
+Clang 22, access & 1200 & 0.5 & 0.2 & 3.08 \\
+Clang 22, kernel & 1200 & 10.4 & 3.2 & 2.60 \\
+icpx 2026.2, access & 1200 & 0.5 & 0.1 & 2.67 \\
+icpx 2026.2, kernel & 1200 & 10.8 & 3.2 & 2.87 \\
+\bottomrule
+\end{tabular}

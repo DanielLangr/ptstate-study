@@ -1,0 +1,64 @@
+# Grading matrix of task T1: the submitted library (mounted at /submission) under the program scenarios of
+# E5 with the three toolchains, compiled into the program (form "header"), as a shared library (form
+# "shared"), and as a shared library loaded with dlopen (form "dlopen"). Expanded by tools/matrix.py.
+# The protocol argument of the program ("boundary") has no effect: the shim declares no per-thread call.
+experiment: t1
+repetitions: 3
+valgrind: true
+timeout: 10
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+  scenarios: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp, std_batches, std_detached, async,
+              pthread_exit, exit_in_worker, exit_busy, exit_busy_nofin, tbb, par,
+              late_use, late_use_nofin]
+artifacts:
+  - name: "lib-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "lib/numkit-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -I/submission/include
+      {S}/agent-eval/grader/T1/shim.cpp -o {out} -ltbb {PROBE}
+  - name: "prog-header-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/header-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include {S}/programs/e5/main.cpp
+      {S}/agent-eval/grader/T1/shim.cpp -o {out} -ltbb {PROBE}
+  - name: "prog-shared-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/shared-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e5/main.cpp {B}/lib/numkit-{tc}.so
+      -Wl,-rpath,{B}/lib -o {out} -ltbb {PROBE}
+  - name: "prog-dlopen-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/dlopen-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DFORM_DLOPEN {S}/programs/e5/main.cpp -o {out} -ltbb -ldl
+      {PROBE}
+configs:
+  - id: "{scen}.header.tc={tc}"
+    for: {tc: $toolchains, scen: $scenarios}
+    needs: ["prog-header-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: header}
+  - id: "{scen}.shared.tc={tc}"
+    for: {tc: $toolchains, scen: $scenarios}
+    needs: ["prog-shared-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: shared}
+  # Without the scenarios in which the library is used after main or while the process exits (as in E5).
+  - id: "{scen}.dlopen.tc={tc}"
+    for: {tc: $toolchains, scen: $scenarios}
+    where: "scen not in ('late_use', 'late_use_nofin', 'exit_busy', 'exit_busy_nofin')"
+    needs: ["prog-dlopen-{tc}", "lib-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary {A1}"
+    labels: {form: dlopen}

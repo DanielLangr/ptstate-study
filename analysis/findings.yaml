@@ -1,0 +1,1483 @@
+# Findings of the study, each with the rows of the tables in analysis/out/ that support it.
+# analysis/check-findings.py checks that every finding still holds in the current tables (format: see there).
+# Identifiers F<experiment>.<number> are stable: a finding that no longer holds is corrected or removed,
+# and its number is not reused. Toolchains: gcc-15 (libgomp), clang-22 (libomp), icx-2026.2 (libiomp5).
+# Machines: fitdlhp (10 cores, native Linux; primary) and dlexpertbook (16 logical CPUs, WSL2), see
+# results/README.md. A finding must hold on both; "machines:" marks a finding or an evidence item that is
+# specific to one of them (measured times; the outcome of a race that only one machine shows).
+
+# ---- E1: API-level threads and OS threads -----------------------------------------------------------
+- id: F1.1
+  experiment: e1
+  statement: All three OpenMP runtimes reuse the OS threads of a team for the next region of the same size.
+  evidence:
+    - table: e1_openmp.csv
+      row: "threads reused by the next region of the same size"
+      expect: {"libgomp (gcc-15)": "yes", "libomp (clang-22)": "yes", "libiomp5 (icx-2026.2)": "yes"}
+- id: F1.2
+  experiment: e1
+  statement: When a team shrinks, libgomp terminates the surplus threads; libomp and libiomp5 keep them.
+  evidence:
+    - table: e1_openmp.csv
+      row: "surplus threads terminated when a team shrinks"
+      expect: {"libgomp (gcc-15)": "yes", "libomp (clang-22)": "no", "libiomp5 (icx-2026.2)": "no"}
+- id: F1.3
+  experiment: e1
+  statement: >-
+    At process exit, libgomp leaves its workers running (their thread-exit hooks never run), whereas libomp
+    and libiomp5 terminate them during the exit.
+  evidence:
+    - table: e1_openmp.csv
+      row: "workers at process exit (regions 4,4,2,4,8): terminated during exit / left running"
+      expect: {"libgomp (gcc-15)": "0/7", "libomp (clang-22)": "7/0", "libiomp5 (icx-2026.2)": "7/0"}
+- id: F1.4
+  experiment: e1
+  statement: >-
+    omp_pause_resource_all(omp_pause_hard) terminates the workers of all three runtimes; omp_pause_soft only
+    those of libgomp.
+  evidence:
+    - table: e1_openmp.csv
+      row: "omp_pause_resource_all(hard) terminates the workers"
+      expect: {"libgomp (gcc-15)": "yes", "libomp (clang-22)": "yes", "libiomp5 (icx-2026.2)": "yes"}
+    - table: e1_openmp.csv
+      row: "omp_pause_resource_all(soft) terminates the workers"
+      expect: {"libgomp (gcc-15)": "yes", "libomp (clang-22)": "no", "libiomp5 (icx-2026.2)": "no"}
+- id: F1.5
+  experiment: e1
+  statement: Untied tasks are resumed on another OS thread only by libomp.
+  evidence:
+    - table: e1_openmp.csv
+      row: "untied tasks resumed on another OS thread (of 32)"
+      expect: {"libgomp (gcc-15)": "0", "libiomp5 (icx-2026.2)": "0"}
+      lacks: {"libomp (clang-22)": "0-"}
+- id: F1.6
+  experiment: e1
+  statement: >-
+    oneTBB does not wait for its workers when the process exits, unless the program calls tbb::finalize: how
+    many of them return from their start routine before the process ends is a race (none of the 9 workers
+    in any run on the 10-core machine; 6 to 14 of the 15 workers on the 16-CPU machine).
+  evidence:
+    - table: e1_other.csv
+      row: "tbb::parallel_for + tbb::finalize"
+      expect: {"terminated during process exit": "0", "left running at process exit": "0"}
+    - table: e1_other.csv
+      row: "tbb::parallel_for"
+      machines: [fitdlhp]
+      expect: {"OS threads created": "9", "terminated during process exit": "0", "left running at process exit": "9"}
+    - table: e1_other.csv
+      row: "tbb::parallel_for"
+      machines: [dlexpertbook]
+      expect: {"OS threads created": "15", "same for all toolchains": "no"}
+      contains: {"terminated during process exit": "-", "left running at process exit": "-"}
+      above: {"terminated during process exit": 0}
+- id: F1.7
+  experiment: e1
+  statement: >-
+    A parallel region with a num_threads clause that follows omp_pause_resource_all(omp_pause_hard) and is
+    inlined into the function that calls the pause, after such a region before the pause, makes the process
+    fail with Clang and icpx: no thread of the region begins, the runtime of Clang reports an invalid thread identifier and the
+    process does not end, and the process of icpx is killed by a segmentation fault. With GCC, without the
+    clause, and with the region in a function that is not inlined into the pausing one, the process ends
+    normally with all three.
+  evidence:
+    - table: e1_pause.csv
+      row: "parallel region with a num_threads clause, inlined into the function that calls the pause"
+      expect: {"libgomp (gcc-15)": "passes", "libomp (clang-22)": "fails: hangs",
+               "libiomp5 (icx-2026.2)": "fails: signal 11"}
+    - table: e1_pause.csv
+      row: "inlined region with the clause: threads of the region that began (of 4)"
+      expect: {"libgomp (gcc-15)": "4", "libomp (clang-22)": "0", "libiomp5 (icx-2026.2)": "0"}
+    - table: e1_pause.csv
+      row: ["parallel region without the clause, inlined into the function that calls the pause",
+            "parallel region in a function that is not inlined into the one that calls the pause"]
+      expect: {"libgomp (gcc-15)": "passes", "libomp (clang-22)": "passes", "libiomp5 (icx-2026.2)": "passes"}
+      rows: 2
+- id: F1.8
+  experiment: e1
+  statement: >-
+    With Clang, two further uses of OpenMP after omp_pause_resource_all(omp_pause_hard) kill the process by
+    a segmentation fault although no construct is inlined into the function that calls the pause: critical
+    constructs (unnamed and named) that were executed before the pause and are executed again after it, also
+    when another parallel region runs in between, and omp_get_thread_num() in the sequential part as the
+    first use of OpenMP after the pause. Critical constructs that are executed for the first time after the
+    pause, omp_get_thread_num() after a region that follows the pause, and the other constructs and
+    routines tried (omp_get_max_threads() as the first use, atomic, single, barrier, a loop with a dynamic
+    schedule and a reduction, task, taskwait, and the lock routines) work, and GCC and icpx pass all of
+    these scenarios.
+  evidence:
+    - table: e1_pause.csv
+      row: ["critical constructs executed before the pause and again after it",
+            "the same, with another parallel region between the pause and the second execution",
+            "omp_get_thread_num() in the sequential part as the first use of OpenMP after the pause"]
+      expect: {"libgomp (gcc-15)": "passes", "libomp (clang-22)": "fails: signal 11",
+               "libiomp5 (icx-2026.2)": "passes"}
+      rows: 3
+    - table: e1_pause.csv
+      row: ["critical constructs executed for the first time after the pause",
+            "omp_get_thread_num() in the sequential part after a region that follows the pause",
+            "other constructs and routines: omp_get_max_threads() as the first use, atomic, single, barrier,
+            loop with schedule(dynamic) and reduction, task, taskwait, locks"]
+      expect: {"libgomp (gcc-15)": "passes", "libomp (clang-22)": "passes", "libiomp5 (icx-2026.2)": "passes"}
+      rows: 3
+
+# ---- E2: thread-local mechanisms x thread sources ---------------------------------------------------
+- id: F2.1
+  experiment: e2
+  statement: >-
+    With icpx, threadprivate objects of class type are used unconstructed in threads other than the primary
+    one, in all three forms of the declaration.
+  evidence:
+    - table: e2_cells.csv
+      where: {mech: [tp_class_ns, tp_class_fn, tp_class_member], src: omp, tc: icx-2026.2}
+      expect: {C1: fail}
+      rows: 3
+    - table: e2_cells.csv
+      where: {mech: [tp_class_ns, tp_class_fn, tp_class_member], src: omp, tc: clang-22}
+      expect: {C1: pass}
+      rows: 3
+- id: F2.2
+  experiment: e2
+  statement: >-
+    GCC rejects threadprivate for a class-type object with a constructor when the directive follows the
+    definition (namespace scope, function-local static); it compiles for a static member and when the
+    directive stands between an extern declaration and the definition. Clang and icpx accept all forms.
+  evidence:
+    - table: e2_cells.csv
+      where: {mech: [tp_class_ns, tp_class_fn], tc: gcc-15}
+      expect: {status: build_failed}
+    - table: e2_cells.csv
+      where: {mech: [tp_class_member, tp_class_ns_decl], tc: gcc-15}
+      expect: {status: done}
+    - table: e2_cells.csv
+      where: {mech: [tp_class_ns, tp_class_ns_decl, tp_class_fn, tp_class_member], tc: [clang-22, icx-2026.2]}
+      expect: {status: done}
+- id: F2.3
+  experiment: e2
+  statement: >-
+    thread_local objects, POSIX keys, and C11 tss create an instance only in threads that use it, with all
+    toolchains and thread sources.
+  evidence:
+    - table: e2_cells.csv
+      where: {mech: [tl_class_ns, tl_class_fn, tl_class_member, pkey, c11_tss]}
+      expect: {created_without_use: "0"}
+- id: F2.4
+  experiment: e2
+  statement: >-
+    thread_local objects in OpenMP worker threads are never destroyed with libgomp (state left at process end),
+    and are destroyed with libomp and libiomp5.
+  evidence:
+    - table: e2_cells.csv
+      where: {mech: [tl_class_ns, tl_class_fn, tl_class_member], src: omp, tc: gcc-15}
+      expect: {C6: fail}
+    - table: e2_cells.csv
+      where: {mech: [tl_class_ns, tl_class_fn, tl_class_member], src: omp, tc: [clang-22, icx-2026.2]}
+      expect: {C6: pass}
+- id: F2.5
+  experiment: e2
+  statement: The destructor of a POSIX key never runs for the main thread, so its instance is left at process end.
+  evidence:
+    - table: e2_cells.csv
+      where: {mech: pkey, src: main}
+      expect: {destroyed_main: "0", C6: fail}
+      rows: 3
+    - table: e2_cells.csv
+      where: {mech: tl_class_ns, src: main}
+      expect: {destroyed_main: "1", C6: pass}
+      rows: 3
+
+# ---- E3: library forms, linking, dlopen/dlclose -----------------------------------------------------
+- id: F3.1
+  experiment: e3
+  statement: >-
+    The form of the library (static, shared, initial-exec or descriptor TLS, loaded with dlopen before or
+    after the threads exist) does not change when per-thread objects are created and destroyed.
+  evidence:
+    - table: e3_forms.csv
+      row: ["static library", "shared library", "shared library, initial-exec TLS", "shared library, TLS descriptors",
+            "dlopen before the threads exist", "dlopen after the threads exist",
+            "dlopen after the threads exist, initial-exec TLS"]
+      expect:
+        "thread_local, namespace scope": "as header-only"
+        "__thread pointer, new at first use": "as header-only"
+        "POSIX key with destructor": "as header-only"
+        "threadprivate, static member": "as header-only"
+      rows: 7
+- id: F3.2
+  experiment: e3
+  statement: >-
+    dlclose of a library whose POSIX key destructor is still registered crashes the process when a thread
+    exits (Clang, icpx, and GCC with -fno-gnu-unique); with GCC's default unique symbols the library is
+    never unloaded. (Inspection of the built libraries with "readelf --dyn-syms": the library of GCC exports
+    the key and its once flag, which are inline variables, with the binding UNIQUE; the libraries built with
+    -fno-gnu-unique, Clang, and icpx export no such symbol.)
+  evidence:
+    - table: e3_dlclose.csv
+      row: ["POSIX key with destructor, clang-22", "POSIX key with destructor, icx-2026.2",
+            "POSIX key with destructor, gcc-15, -fno-gnu-unique"]
+      expect: {"std::thread: library still mapped after dlclose": "no", "std::thread: outcome": "crash (SIGSEGV)"}
+      rows: 3
+    - table: e3_dlclose.csv
+      row: "POSIX key with destructor, gcc-15"
+      expect: {"std::thread: library still mapped after dlclose": "yes", "std::thread: outcome": "3/3"}
+- id: F3.3
+  experiment: e3
+  statement: >-
+    A library with thread_local objects that have destructors stays mapped after dlclose while threads hold
+    such objects, with all toolchains; no crash.
+  evidence:
+    - table: e3_dlclose.csv
+      row: ["thread_local, namespace scope, gcc-15", "thread_local, namespace scope, gcc-15, -fno-gnu-unique",
+            "thread_local, namespace scope, clang-22", "thread_local, namespace scope, icx-2026.2"]
+      expect: {"OpenMP: library still mapped after dlclose": "yes", "std::thread: library still mapped after dlclose": "yes",
+               "std::thread: outcome": "3/3"}
+      rows: 4
+- id: F3.4
+  experiment: e3
+  statement: >-
+    A static library linked into both a shared library and the executable gives every thread two instances
+    of its per-thread state when the shared library hides the symbols of its copy, and one otherwise.
+  evidence:
+    - table: e3_dup.csv
+      row: ["thread_local, namespace scope; --exclude-libs,ALL", "__thread pointer, new at first use; --exclude-libs,ALL",
+            "POSIX key with destructor; --exclude-libs,ALL"]
+      expect: {"std::thread: instances created": "main 2, others 6 in 3 threads"}
+      rows: 3
+    - table: e3_dup.csv
+      row: ["thread_local, namespace scope; default (symbols interposed)",
+            "__thread pointer, new at first use; default (symbols interposed)",
+            "POSIX key with destructor; default (symbols interposed)"]
+      expect: {"std::thread: instances created": "main 1, others 3 in 3 threads"}
+      rows: 3
+- id: F3.5
+  experiment: e3
+  statement: >-
+    A library with initial-exec TLS loaded with dlopen fails to load when its TLS block does not fit into
+    the static TLS surplus of glibc (with the default glibc.rtld.optional_static_tls=512, 4096 bytes do not
+    fit and 256 bytes do), whether it is loaded before or after the threads exist; with a surplus of 2 MiB
+    set by the tunable, blocks of 4096 bytes and of 1 MiB load.
+  evidence:
+    - table: e3_cells.csv
+      where: {case: big_tls, size: "256"}
+      expect: {dlopen_ok: "1"}
+      rows: 24
+    - table: e3_cells.csv
+      where: {case: big_tls, size: ["4096", "1048576"], surplus: "512"}
+      expect: {dlopen_ok: "0"}
+      rows: 24
+    - table: e3_cells.csv
+      where: {case: big_tls, size: ["4096", "1048576"], surplus: "2097152"}
+      expect: {dlopen_ok: "1"}
+      rows: 24
+- id: F3.6
+  experiment: e3
+  statement: >-
+    A header-only library that selects threadprivate or thread_local by "#ifdef _OPENMP" links silently
+    into a program with both kinds of translation units (Clang; GCC for a trivial type); which definition
+    runs depends on the optimization level and the link order. With icpx, the program does not link: its
+    threadprivate data are not ELF TLS variables, and the linker reports a TLS reference that mismatches a
+    non-TLS definition (build logs in the raw output of the run).
+  evidence:
+    - table: e3_cells.csv
+      where: {case: odr, tc: clang-22, opt: O0, order: omp_first}
+      expect: {status: done, calls_threadprivate: "12", calls_thread_local: "0"}
+    - table: e3_cells.csv
+      where: {case: odr, tc: clang-22, opt: O0, order: plain_first}
+      expect: {status: done, calls_threadprivate: "0", calls_thread_local: "12"}
+    - table: e3_cells.csv
+      where: {case: odr, tc: clang-22, opt: O2}
+      expect: {status: done, calls_threadprivate: "6", calls_thread_local: "6"}
+    - table: e3_cells.csv
+      where: {case: odr, tc: icx-2026.2}
+      expect: {status: build_failed}
+
+# ---- E4: mixed runtimes -----------------------------------------------------------------------------
+- id: F4.1
+  experiment: e4
+  statement: >-
+    The OpenMP runtime that serves a library is chosen by the dynamic linker, not by the compiler of the
+    library: a GCC-built library runs on libomp in a Clang program and on libiomp5 in an icpx program.
+  evidence:
+    - table: e4_openmp.csv
+      row: "GCC (libgomp) in Clang (libomp)"
+      expect: {"library's OpenMP calls bound to": libomp}
+    - table: e4_openmp.csv
+      row: "GCC (libgomp) in icpx (libiomp5)"
+      expect: {"library's OpenMP calls bound to": libiomp5}
+    - table: e4_openmp.csv
+      row: "icpx (libiomp5) in Clang (libomp)"
+      expect: {"library's OpenMP calls bound to": libomp}
+- id: F4.2
+  experiment: e4
+  statement: >-
+    A Clang- or icpx-built OpenMP library in a GCC program runs on a second runtime: its region inside a
+    program region is not seen as nested and creates its own team (11 OS threads instead of 3).
+  evidence:
+    - table: e4_openmp.csv
+      row: ["Clang (libomp) in GCC (libgomp)", "icpx (libiomp5) in GCC (libgomp)"]
+      expect: {"library region inside a program region": "not seen as nested", "its team size (3 requested)": "3",
+               "OS threads created (program region of 4)": "11"}
+      rows: 2
+    - table: e4_openmp.csv
+      row: "GCC (libgomp) in GCC (libgomp)"
+      expect: {"library region inside a program region": "nested (level 2)", "OS threads created (program region of 4)": "3"}
+- id: F4.3
+  experiment: e4
+  statement: >-
+    A program without OpenMP that loads a Clang-built and an icpx-built OpenMP library with dlopen(RTLD_LOCAL)
+    is aborted ("OMP: Error #15"), in both orders; with KMP_DUPLICATE_LIB_OK=TRUE it runs on two runtimes.
+  evidence:
+    - table: e4_plugins.csv
+      row: ["Clang, then icpx; RTLD_LOCAL", "icpx, then Clang; RTLD_LOCAL"]
+      expect: {outcome: abort, "with KMP_DUPLICATE_LIB_OK=TRUE": ok}
+      rows: 2
+    - table: e4_plugins.csv
+      row: ["Clang, then icpx; RTLD_GLOBAL", "icpx, then Clang; RTLD_GLOBAL"]
+      expect: {outcome: ok, "OS threads created": "5"}
+      rows: 2
+- id: F4.4
+  experiment: e4
+  statement: >-
+    An OpenMP library called from n threads that are not OpenMP threads gets a team (and pool) per caller:
+    9 OS threads for 3 std::threads and regions of 3.
+  evidence:
+    - table: e4_threads.csv
+      row: "OpenMP region of 3; 3 std::threads"
+      expect: {"OS threads created": "9"}
+    - table: e4_threads.csv
+      row: "OpenMP region of 3; main thread only"
+      expect: {"OS threads created": "2"}
+- id: F4.5
+  experiment: e4
+  statement: >-
+    A process loads one oneTBB library, the first one on its library search path, whatever the libraries
+    in it were built with: when a library and a program come from toolchains with different oneTBB versions
+    (2022.3 with GCC and Clang, 2023.2 with icpx), both run with oneTBB 2023.2, so that the code built by GCC
+    or Clang runs with another version than it was built with.
+  evidence:
+    - table: e4_cells.csv
+      where: {case: linked, lib_tc: [gcc-15, clang-22], prog_tc: icx-2026.2}
+      expect: {tbb_from: /opt/intel/oneapi/tbb/2023.2/lib/libtbb.so.12.20}
+      rows: 24
+    - table: e4_cells.csv
+      where: {case: linked, lib_tc: icx-2026.2, prog_tc: [gcc-15, clang-22]}
+      expect: {tbb_from: /opt/intel/oneapi/tbb/2023.2/lib/libtbb.so.12.20}
+      rows: 24
+    - table: e4_cells.csv
+      where: {case: linked, lib_tc: [gcc-15, clang-22], prog_tc: [gcc-15, clang-22]}
+      expect: {tbb_from: /usr/lib/x86_64-linux-gnu/libtbb.so.12.17}
+      rows: 40
+
+# ---- E5: strategies x scenarios ---------------------------------------------------------------------
+- id: F5.1
+  experiment: e5
+  statement: >-
+    Per-thread init/fini that performs the global part in an orphaned "omp single" deadlocks, with all
+    toolchains, whenever the primary thread of a team is already initialized and skips the per-thread init.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: omp_single, proto: boundary, form: header, ext: "0",
+              scen: [omp_seq, omp_nested, omp_tasks, omp_pause, std_omp, late_use, late_use_nofin]}
+      contains: {failed: C3}
+      rows: 21
+- id: F5.2
+  experiment: e5
+  statement: >-
+    The same strategy used from threads that are not OpenMP threads initializes the global state once per
+    thread.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: omp_single, proto: boundary, form: header, ext: "0",
+              scen: [std_batches, async, pthread_exit, tbb, par]}
+      contains: {failed: C2}
+      rows: 15
+- id: F5.3
+  experiment: e5
+  statement: >-
+    Initializing the primary thread of every team again loses a state per region when the per-thread init
+    is not idempotent, and is harmless when it is.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: explicit, proto: naive, scen: [omp_seq, omp_nested, omp_tasks, omp_pause, std_omp]}
+      contains: {failed: C5}
+      rows: 15
+    - table: e5_cells.csv
+      where: {strat: explicit_idem, proto: naive, scen: [omp_seq, omp_nested, omp_tasks, omp_pause, std_omp]}
+      expect: {failed: ""}
+      rows: 15
+- id: F5.4
+  experiment: e5
+  statement: >-
+    Per-thread init/fini in a oneTBB task_scheduler_observer does not release the states of all workers
+    (workers that never get the exit callback; the states are left, or lost when the worker ends before the
+    process does); init/fini in every task is correct.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: [explicit, explicit_idem], proto: observer, scen: [tbb, par]}
+      contains: {failed: C6}
+      lacks: {failed: [C1, C2, C3, C4]}
+      rows: 12
+    - table: e5_cells.csv
+      where: {strat: [explicit, explicit_idem], proto: boundary, form: header, ext: "0", scen: [tbb, par]}
+      expect: {failed: ""}
+      rows: 12
+- id: F5.5
+  experiment: e5
+  statement: >-
+    A lazily created thread_local object is left in the workers of libgomp in every OpenMP scenario without
+    a pause, and is released with libomp and libiomp5.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: lazy_tl, proto: boundary, form: header, ext: "0", tc: gcc-15,
+              scen: [omp_seq, omp, omp_nested, omp_tasks, std_omp]}
+      expect: {failed: C6}
+      rows: 5
+    - table: e5_cells.csv
+      where: {strat: lazy_tl, proto: boundary, form: header, ext: "0", tc: [clang-22, icx-2026.2],
+              scen: [omp_seq, omp, omp_nested, omp_tasks, std_omp, omp_pause]}
+      expect: {failed: ""}
+      rows: 12
+- id: F5.6
+  experiment: e5
+  statement: >-
+    State released by thread-exit hooks is not released in oneTBB workers (thread_local objects and POSIX
+    keys), with oneTBB and with the parallel algorithms: it is left, or lost when the worker returns from its
+    start routine before the process ends (all cells on the 16-CPU machine, 4 of 18 on the 10-core machine).
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: [lazy_tl, lazy_pkey, tl_reset], proto: boundary, form: header, ext: "0", scen: [tbb, par]}
+      contains: {failed: C6}
+      lacks: {failed: [C1, C2, C3, C4]}
+      rows: 18
+    - table: e5_cells.csv
+      where: {strat: [lazy_tl, lazy_pkey, tl_reset], proto: boundary, form: header, ext: "0", scen: [tbb, par]}
+      machines: [dlexpertbook]
+      expect: {failed: "C5 C6"}
+- id: F5.7
+  experiment: e5
+  statement: A POSIX key destructor never releases the state of the main thread, in any scenario.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: lazy_pkey, proto: boundary, form: header, ext: "0"}
+      contains: {failed: C6}
+- id: F5.8
+  experiment: e5
+  statement: >-
+    A use of the library from a static destructor after main and after the process-level clean-up reads a
+    destroyed thread_local object (lazy thread_local), released tables (explicit strategies), or a released
+    state (library-owned without a generation counter); with a generation counter the library works and
+    only leaves the new state.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: [lazy_tl, tl_reset, explicit, explicit_idem, owned], scen: late_use, proto: boundary, form: header,
+              ext: "0"}
+      contains: {failed: [C1, C4]}
+      rows: 15
+    - table: e5_cells.csv
+      where: {strat: [owned_gen, adapter], scen: late_use, proto: boundary, form: header, ext: "0"}
+      expect: {failed: C6}
+      rows: 6
+- id: F5.9
+  experiment: e5
+  statement: >-
+    With the protocol that initializes and finalizes at the boundaries of API-level threads, the explicit,
+    library-owned, and adapter strategies meet all criteria in every scenario that ends in main with no
+    thread using the library, with all toolchains.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: [explicit_idem, owned_gen, adapter, c_cleanup], proto: boundary, form: header, ext: "0",
+              scen: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp, std_batches, std_detached, async,
+                     pthread_exit, tbb, par]}
+      expect: {failed: ""}
+      rows: 144
+- id: F5.10
+  experiment: e5
+  statement: >-
+    When a thread other than the main one calls exit(), every strategy that releases state per thread or in
+    a process-level finalize leaves the main thread's state.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: [explicit, explicit_idem, owned, owned_gen, adapter, c_cleanup, lazy_tl, lazy_pkey],
+              scen: exit_in_worker, proto: boundary, form: header, ext: "0"}
+      contains: {failed: C6}
+      rows: 24
+
+- id: F5.11
+  experiment: e5
+  statement: >-
+    When the process ends while other threads still use the library, every strategy that destroys state
+    during static destruction lets these threads use destroyed state (lazy thread_local object, POSIX key,
+    tbb::enumerable_thread_specific, which crashes with oneTBB 2023.2); strategies that destroy nothing at
+    process exit only leave state.
+  evidence:
+    - table: e5_cells.csv
+      where: {scen: exit_busy_nofin, strat: [lazy_tl, lazy_pkey], proto: boundary, form: [header, shared], ext: "0"}
+      expect: {failed: "C1 C6"}
+      rows: 12
+    - table: e5_cells.csv
+      where: {scen: exit_busy_nofin, strat: tbb_ets, proto: boundary, tc: [gcc-15, clang-22], ext: "0"}
+      contains: {failed: C1}
+    - table: e5_cells.csv
+      where: {scen: exit_busy_nofin, strat: tbb_ets, proto: boundary, tc: icx-2026.2, ext: "0"}
+      contains: {failed: C3}
+    - table: e5_cells.csv
+      where: {scen: exit_busy_nofin, strat: [explicit, explicit_idem, lazy_ptr, c_cleanup, tl_reset, owned, owned_gen, adapter],
+              proto: boundary, ext: "0"}
+      expect: {failed: C6}
+- id: F5.12
+  experiment: e5
+  statement: >-
+    A process-level finalization that runs while other threads still use the library makes them use
+    released state, with or without a generation counter (explicit, library-owned, and adapter strategies);
+    only strategies whose finalization releases nothing that belongs to other threads stay correct.
+  evidence:
+    - table: e5_cells.csv
+      where: {scen: exit_busy, strat: [explicit, explicit_idem, owned, owned_gen, adapter], proto: boundary, ext: "0"}
+      contains: {failed: C1}
+    - table: e5_cells.csv
+      where: {scen: exit_busy, strat: [lazy_ptr, c_cleanup, tl_reset], proto: boundary, ext: "0"}
+      expect: {failed: C6}
+- id: F5.13
+  experiment: e5
+  statement: >-
+    A library that releases per-thread state in a POSIX key destructor and is unloaded with dlclose crashes
+    the process when the OpenMP workers of libomp and libiomp5 end at process exit; with GCC the library
+    stays mapped and nothing changes.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: lazy_pkey, form: dlopen, tc: [clang-22, icx-2026.2],
+              scen: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp]}
+      contains: {failed: C3}
+      rows: 12
+    - table: e5_cells.csv
+      where: {strat: lazy_pkey, form: dlopen, tc: gcc-15}
+      lacks: {failed: C3}
+    - table: e5_cells.csv
+      where: {strat: lazy_pkey, form: header}
+      lacks: {failed: C3}
+- id: F5.14
+  experiment: e5
+  statement: >-
+    The verdicts of the explicit (idempotent or not), library-owned, adapter, and
+    enumerable_thread_specific strategies are the same in every scenario whether the library is header-only,
+    a shared library, or loaded with dlopen and unloaded. Those of the explicit-cleanup strategy are the
+    same as a shared library; loaded with dlopen and unloaded, it fails C5 in the 12 scenarios in which the
+    program unloads the library (F5.20).
+  evidence:
+    - table: e5_strategies.csv
+      row: ["explicit init/fini (not idempotent)", "explicit init/fini (idempotent)",
+            "library-owned + finalize", "library-owned + finalize + generations",
+            "adapter over explicit-state API", "tbb::enumerable_thread_specific"]
+      expect: {"scenarios that differ as a shared library": "0", "loaded with dlopen and unloaded": "0"}
+      rows: 6
+    - table: e5_strategies.csv
+      row: "lazy __thread pointer + explicit cleanup"
+      expect: {"scenarios that differ as a shared library": "0", "loaded with dlopen and unloaded": "12"}
+- id: F5.15
+  experiment: e5
+  statement: >-
+    A library built by another toolchain than the program (all six pairs, 17 scenarios) gives the verdicts of
+    a library built by the program's toolchain for the library-owned strategy with generations, the adapter,
+    and enumerable_thread_specific.
+  evidence:
+    - table: e5_strategies.csv
+      row: ["library-owned + finalize + generations", "adapter over explicit-state API",
+            "tbb::enumerable_thread_specific"]
+      expect: {"built by another toolchain (cells)": "0/102"}
+      rows: 3
+- id: F5.16
+  experiment: e5
+  statement: >-
+    A use of the library after main without any process-level clean-up still reads released or destroyed
+    state when the state is reached through a thread_local object with a destructor (lazy thread_local
+    object; library-owned state whose thread_local owner holds the pointer), since the objects of the main
+    thread are destroyed before the static destructors run. The explicit strategies and the library-owned
+    strategy that keeps the pointer in a thread-local variable without a destructor work and only leave
+    state.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: [lazy_tl, tl_reset, owned], scen: late_use_nofin, proto: boundary, form: header, ext: "0"}
+      contains: {failed: [C1, C4]}
+      rows: 9
+    - table: e5_cells.csv
+      where: {strat: [explicit, explicit_idem, c_cleanup, owned_gen, adapter], scen: late_use_nofin,
+              proto: boundary, form: header, ext: "0"}
+      expect: {failed: C6}
+      rows: 15
+    - table: e5_cells.csv
+      where: {strat: [owned_gen, adapter], scen: [late_use, late_use_nofin], proto: boundary, ext: "0"}
+      expect: {failed: C6}
+- id: F5.17
+  experiment: e5
+  statement: >-
+    When releasing a per-thread state has an external effect, the effect is lost exactly where states are
+    not released: with all toolchains in all 17 scenarios for the strategies that never release the state
+    of some thread (lazy pointer that is never freed; lazy state with a POSIX key destructor) and in 10
+    for init/fini with an orphaned "omp single"; for the lazy thread_local object in 13 scenarios with GCC
+    and in 6 with Clang and icpx; and in no scenario for the thread_local state with an explicit reset. No
+    configuration loses the effect while the same configuration without the effect releases all states.
+  evidence:
+    - table: e5_external.csv
+      row: ["lazy __thread pointer, never freed", "lazy + POSIX key destructor"]
+      expect: {"lost (G)": "17/17", "lost (C)": "17/17", "lost (I)": "17/17"}
+      rows: 2
+    - table: e5_external.csv
+      row: "init/fini with orphaned omp single"
+      expect: {"lost (G)": "10/17", "lost (C)": "10/17", "lost (I)": "10/17"}
+    - table: e5_external.csv
+      row: "lazy thread_local object"
+      expect: {"lost (G)": "13/17", "lost (C)": "6/17", "lost (I)": "6/17"}
+    - table: e5_external.csv
+      row: "thread_local + global ensure + reset"
+      expect: {"lost (G)": "0/17", "lost (C)": "0/17", "lost (I)": "0/17"}
+    - table: e5_external.csv
+      expect: {"lost although released without the effect": "0"}
+      rows: 12
+- id: F5.18
+  experiment: e5
+  statement: >-
+    The strategies that release the state by a call or together with a container lose an external effect
+    only in exit scenarios: explicit init/fini in 4 of the 5 exit scenarios, the lazy pointer with an
+    explicit cleanup, library-owned state with generations, and the adapter in all 5, with every toolchain;
+    library-owned state without generations in 2 or 3, and enumerable_thread_specific in at most 2.
+  evidence:
+    - table: e5_external.csv
+      row: ["explicit init/fini (not idempotent)", "explicit init/fini (idempotent)"]
+      expect: {"lost (G)": "4/17", "lost (C)": "4/17", "lost (I)": "4/17", "of these, exit scenarios (G)": "4",
+               "of these, exit scenarios (C)": "4", "of these, exit scenarios (I)": "4"}
+      rows: 2
+    - table: e5_external.csv
+      row: ["lazy __thread pointer + explicit cleanup", "library-owned + finalize + generations",
+            "adapter over explicit-state API"]
+      expect: {"lost (G)": "5/17", "lost (C)": "5/17", "lost (I)": "5/17", "of these, exit scenarios (G)": "5",
+               "of these, exit scenarios (C)": "5", "of these, exit scenarios (I)": "5"}
+      rows: 3
+    - table: e5_external.csv
+      row: "library-owned + finalize"
+      expect: {"lost (G)": "3/17", "lost (C)": "2/17", "lost (I)": "2/17", "of these, exit scenarios (G)": "3",
+               "of these, exit scenarios (C)": "2", "of these, exit scenarios (I)": "2"}
+    - table: e5_external.csv
+      row: "tbb::enumerable_thread_specific"
+      expect: {"lost (G)": ["0/17", "1/17", "2/17"], "lost (C)": ["0/17", "1/17", "2/17"],
+               "lost (I)": ["0/17", "1/17", "2/17"], "scenarios (G)": ["", "exit_busy_nofin", "exit_busy",
+               "exit_busy_nofin exit_busy"], "scenarios (C)": ["", "exit_busy_nofin", "exit_busy",
+               "exit_busy_nofin exit_busy"], "scenarios (I)": ["", "exit_busy_nofin", "exit_busy",
+               "exit_busy_nofin exit_busy"]}
+- id: F5.19
+  experiment: e5
+  statement: >-
+    A state that is left at the end of the process is not reported by Valgrind as definitely or indirectly
+    lost. In the Valgrind runs in which states are left and none is lost by the recorded events, Valgrind
+    reports such a block of the study's code only where the pointer to it was lost: where a pointer was
+    overwritten (the global table by a repeated global initialization, or the state by a repeated
+    per-thread initialization that is not idempotent), or where the global table was unmapped together
+    with the library (F5.20). In all other such runs it reports none; the left states are still reachable
+    or possibly lost.
+  evidence:
+    - table: e5_valgrind.csv
+      row: "no pointer lost"
+      expect: {"with definitely or indirectly lost blocks of the study": "0"}
+      above: {"Valgrind runs": 500}
+    - table: e5_valgrind.csv
+      row: "state replaced by a repeated per-thread initialization (S1, protocol naive)"
+      expect: {"Valgrind runs": "13", "with definitely or indirectly lost blocks of the study": "13"}
+- id: F5.20
+  experiment: e5
+  statement: >-
+    A global table that a library creates at the first use and never destroys is lost when the library is
+    unloaded with dlclose and unmapped (Clang, icpx): its only pointer is a static variable of the library.
+    Valgrind then reports the table as definitely lost. With the explicit-cleanup strategy this happens in
+    all 12 scenarios in which the program unloads the library, although every state was released (C5 fails,
+    C6 holds); with the lazy pointer that is never released, in every run in which states are left and none
+    is lost. With GCC, whose library is never unloaded (F3.2), Valgrind reports no such block.
+  evidence:
+    - table: e5_cells.csv
+      where: {strat: c_cleanup, form: dlopen, tc: [clang-22, icx-2026.2],
+              scen: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp, std_batches, std_detached,
+                     async, pthread_exit, tbb, par]}
+      expect: {failed: C5}
+      rows: 24
+    - table: e5_cells.csv
+      where: {strat: c_cleanup, form: dlopen, tc: gcc-15,
+              scen: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp, std_batches, std_detached,
+                     async, pthread_exit, tbb, par]}
+      expect: {failed: ""}
+      rows: 12
+    - table: e5_valgrind.csv
+      row: "global table never destroyed, unmapped with the library (Clang, icpx)"
+      expect: {"without": "0"}
+      above: {"Valgrind runs": 0}
+
+# ---- E6: nested libraries ---------------------------------------------------------------------------
+- id: F6.1
+  experiment: e6
+  statement: >-
+    A library that wraps the global initialization of a lower library in an orphaned "omp single"
+    initializes the global table once per std::thread (6 times for 6 threads), and over a live table
+    whenever the threads overlap in time (5 times in every run on the 16-CPU machine; 0 to 5 times on the
+    10-core machine, where the threads of a batch often run one after another).
+  evidence:
+    - table: e6_cells.csv
+      where: {variant: single, src: std_thread}
+      expect: {table_inits: "6"}
+      rows: 6
+    - table: e6_cells.csv
+      where: {variant: single, src: std_thread}
+      machines: [dlexpertbook]
+      expect: {table_inits_while_alive: "5"}
+      contains: {failed: C2}
+    - table: e6_cells.csv
+      where: {variant: single, src: std_thread, tc: clang-22}
+      machines: [fitdlhp]
+      contains: {failed: C2}
+      rows: 2
+- id: F6.2
+  experiment: e6
+  statement: >-
+    An adapter that owns the lower library's per-thread state through its explicit-state API meets all
+    criteria with OpenMP and with std::threads, also when the program uses the lower library directly.
+  evidence:
+    - table: e6_cells.csv
+      where: {variant: adapter}
+      expect: {failed: "", table_inits: "1", states_never_released: "0"}
+      rows: 12
+- id: F6.3
+  experiment: e6
+  statement: >-
+    With the "omp single" wrapper, a program that also uses the lower library directly (two layers managing
+    the same per-thread state) leaks a state per thread.
+  evidence:
+    - table: e6_cells.csv
+      where: {variant: single, src: std_thread, b_use: direct}
+      expect: {states_created: "12", states_never_released: "6"}
+      rows: 3
+
+# ---- E7: task level and API-thread level ------------------------------------------------------------
+- id: F7.1
+  experiment: e7
+  statement: >-
+    A reference into a thread-local cache held across a taskwait on child tasks is invalid afterwards for
+    tied and for untied tasks, with all three OpenMP runtimes, and likewise across a nested oneTBB
+    task_group wait; a copy taken before the scheduling point is not affected.
+  evidence:
+    - table: e7_cells.csv
+      where: {scen: [cache_taskwait_tied, cache_taskwait_untied, cache_tbb]}
+      expect: {runs_corrupted: "10", corrupted_results: "64"}
+      rows: 9
+    - table: e7_cells.csv
+      where: {scen: cache_copy_untied}
+      expect: {runs_corrupted: "0"}
+      rows: 3
+- id: F7.2
+  experiment: e7
+  statement: taskyield switches tasks with libomp and libiomp5 but not with libgomp, which hides the same bug.
+  evidence:
+    - table: e7_cells.csv
+      where: {scen: cache_taskyield_untied, tc: gcc-15}
+      expect: {runs_corrupted: "0"}
+    - table: e7_cells.csv
+      where: {scen: cache_taskyield_untied, tc: [clang-22, icx-2026.2]}
+      expect: {runs_corrupted: "10"}
+- id: F7.3
+  experiment: e7
+  statement: >-
+    Per-thread partial results kept across OpenMP regions or oneTBB calls are stale in later API-level
+    threads; a reset at the start of every API-level thread removes this, and std::threads are not affected.
+  evidence:
+    - table: e7_cells.csv
+      where: {scen: [partial_omp, partial_tbb]}
+      expect: {runs_stale: "10"}
+      rows: 6
+    - table: e7_cells.csv
+      where: {scen: [partial_omp_reset, partial_tbb_reset, partial_std, partial_std_reset]}
+      expect: {runs_stale: "0"}
+      rows: 12
+
+# ---- E8: per-thread execution state -----------------------------------------------------------------
+- id: F8.1
+  experiment: e8
+  statement: >-
+    A new thread inherits the rounding mode, signal mask, and CPU affinity of its creator, but not its
+    locale (uselocale).
+  evidence:
+    - table: e8_inherit.csv
+      row: ["rounding mode", "signal mask", "CPU affinity"]
+      expect: {"OpenMP, set before the threads exist": "yes", "std::thread, set before the threads exist": "yes",
+               "oneTBB, set before the threads exist": "yes", "std::thread, set after": "yes"}
+      rows: 3
+    - table: e8_inherit.csv
+      row: "locale (uselocale)"
+      expect: {"OpenMP, set before the threads exist": "no", "std::thread, set before the threads exist": "no",
+               "oneTBB, set before the threads exist": "no"}
+- id: F8.2
+  experiment: e8
+  statement: >-
+    libomp and libiomp5 copy the rounding mode of the primary thread to existing workers at a parallel
+    region; libgomp and oneTBB do not.
+  evidence:
+    - table: e8_inherit.csv
+      row: "rounding mode"
+      expect: {"OpenMP, set after": "G: no; C: yes; I: yes", "oneTBB, set after": "no"}
+- id: F8.3
+  experiment: e8
+  statement: icpx enables FTZ/DAZ at program start; GCC and Clang do not.
+  evidence:
+    - table: e8_cells.csv
+      where: {scenario: inherit, tc: icx-2026.2}
+      expect: {ftz_at_start: "5"}
+    - table: e8_cells.csv
+      where: {scenario: inherit, tc: [gcc-15, clang-22]}
+      expect: {ftz_at_start: "0"}
+- id: F8.4
+  experiment: e8
+  statement: >-
+    With lazy registration and unregistration by a thread_local owner, pool threads of OpenMP and oneTBB stay
+    registered, and an operation that waits for all registered threads never completes; registration at
+    API-thread boundaries works with all thread sources.
+  evidence:
+    - table: e8_cells.csv
+      where: {scenario: register_lazy, src: [omp, tbb]}
+      expect: {runs_sync_timeout: "5"}
+      rows: 6
+    - table: e8_cells.csv
+      where: {scenario: register_explicit}
+      expect: {runs_sync_timeout: "0", readers_left: "0", runs_crashed: "0"}
+      rows: 9
+- id: F8.5
+  experiment: e8
+  statement: >-
+    Thread-exit hooks of libomp and libiomp5 workers run after the static objects of the program are
+    destroyed: unregistering from a registry with static storage crashes the process at exit.
+  evidence:
+    - table: e8_cells.csv
+      where: {scenario: register_lazy, src: omp, tc: [clang-22, icx-2026.2]}
+      expect: {runs_crashed: "5", signal: SIGSEGV}
+      rows: 2
+    - table: e8_cells.csv
+      where: {scenario: register_lazy, src: omp, tc: gcc-15}
+      expect: {runs_crashed: "0"}
+
+- id: F8.6
+  experiment: e8
+  statement: >-
+    The same holds for the workers of oneTBB when they happen to end before the process does: on the 10-core
+    machine, their thread-exit hooks ran after the registry had been destroyed and crashed the process (in
+    all runs with oneTBB 2022.3 built by Clang and with oneTBB 2023.2, and in one of five runs built by GCC);
+    on the 16-CPU machine, no run crashed.
+  evidence:
+    - table: e8_cells.csv
+      where: {scenario: register_lazy, src: tbb, tc: [clang-22, icx-2026.2]}
+      machines: [fitdlhp]
+      expect: {runs_crashed: "5", signal: SIGSEGV}
+      rows: 2
+    - table: e8_cells.csv
+      where: {scenario: register_lazy, src: tbb, tc: gcc-15}
+      machines: [fitdlhp]
+      expect: {runs_crashed: "1", signal: SIGSEGV}
+    - table: e8_cells.csv
+      where: {scenario: register_lazy, src: tbb}
+      machines: [dlexpertbook]
+      expect: {runs_crashed: "0"}
+      rows: 3
+
+# ---- E9: cost of access (fitdlhp in its benchmark mode; the times are specific to the machine) -----------
+- id: F9.1
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    In the executable, an access to a __thread or trivial thread_local variable takes the same time as an
+    access through an explicit pointer with GCC and Clang (1.36 ns, 5 cycles), and 0.3 ns more with icpx.
+  evidence:
+    - table: e9_cells.csv
+      where: {tc: [gcc-15, clang-22], acc: [gnu_thread, tl_trivial], ctx: exe, threads: "1", kind: access}
+      below: {ratio_to_arg: 1.02, median: 1.4}
+      above: {median: 1.3}
+      rows: 4
+    - table: e9_cells.csv
+      where: {tc: icx-2026.2, acc: [gnu_thread, tl_trivial], ctx: exe, threads: "1", kind: access}
+      above: {diff_to_arg: 0.25}
+      below: {diff_to_arg: 0.4}
+      rows: 2
+- id: F9.2
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    In a shared library (linked or loaded with dlopen) the same access takes 1.6 to 1.9 ns longer than an
+    access through an explicit pointer (1.9 to 2.4 times as long); TLS descriptors reduce the difference to
+    1.1 ns with GCC and Clang (1.6 ns with icpx), and the initial-exec model removes it.
+  evidence:
+    - table: e9_cells.csv
+      where: {acc: [gnu_thread, tl_trivial], ctx: [shared, dlopen], threads: "1", kind: access}
+      above: {ratio_to_arg: 1.8, diff_to_arg: 1.6}
+      below: {ratio_to_arg: 2.45, diff_to_arg: 1.95}
+      rows: 12
+    - table: e9_cells.csv
+      where: {tc: [gcc-15, clang-22], acc: [gnu_thread, tl_trivial], ctx: shared_gnu2, threads: "1", kind: access}
+      above: {diff_to_arg: 1.0}
+      below: {diff_to_arg: 1.15}
+      rows: 4
+    - table: e9_cells.csv
+      where: {tc: icx-2026.2, acc: [gnu_thread, tl_trivial], ctx: shared_gnu2, threads: "1", kind: access}
+      above: {diff_to_arg: 1.5}
+      below: {diff_to_arg: 1.65}
+      rows: 2
+    - table: e9_cells.csv
+      where: {acc: [gnu_thread, tl_trivial], ctx: shared_ie, threads: "1", kind: access}
+      below: {ratio_to_arg: 1.01}
+      rows: 6
+- id: F9.3
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    With GCC, a thread_local variable with dynamic initialization takes 0.5 ns longer per access than a
+    trivial one in the executable and 2.4 ns longer in a shared library (5.4 ns versus 3.0 ns); with Clang
+    and icpx the two take the same time, except with TLS descriptors (4.1 to 4.3 ns versus 2.7 to 3.5 ns).
+  evidence:
+    - table: e9_cells.csv
+      where: {tc: gcc-15, acc: [tl_dyn, tl_fn], ctx: exe, threads: "1", kind: access}
+      above: {median: 1.85}
+      below: {median: 1.95}
+      rows: 2
+    - table: e9_cells.csv
+      where: {tc: gcc-15, acc: [tl_dyn, tl_fn], ctx: [shared, dlopen], threads: "1", kind: access}
+      above: {median: 5.3}
+      below: {median: 5.4}
+      rows: 4
+    - table: e9_cells.csv
+      where: {acc: tl_trivial, ctx: [shared, dlopen], threads: "1", kind: access}
+      below: {median: 3.6}
+      rows: 6
+    - table: e9_cells.csv
+      where: {tc: [clang-22, icx-2026.2], acc: [tl_dyn, tl_fn], ctx: [exe, shared, shared_ie, dlopen], threads: "1", kind: access}
+      below: {median: 3.6}
+      rows: 16
+    - table: e9_cells.csv
+      where: {tc: [clang-22, icx-2026.2], acc: [tl_dyn, tl_fn], ctx: shared_gnu2, threads: "1", kind: access}
+      above: {median: 4.0}
+      below: {median: 4.4}
+      rows: 4
+    - table: e9_cells.csv
+      where: {tc: [clang-22, icx-2026.2], acc: tl_trivial, ctx: shared_gnu2, threads: "1", kind: access}
+      above: {median: 2.7}
+      below: {median: 3.5}
+      rows: 2
+- id: F9.4
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    pthread_getspecific takes 4.1 to 5.2 ns and enumerable_thread_specific::local() 8.4 to 10.9 ns per access
+    in every library form, more than a trivial ELF TLS variable or a lazily allocated thread_local pointer
+    in any form and with any toolchain (at most 3.9 ns).
+  evidence:
+    - table: e9_cells.csv
+      where: {acc: pkey, threads: "1", kind: access}
+      above: {median: 4.0}
+      below: {median: 5.2}
+      rows: 15
+    - table: e9_cells.csv
+      where: {acc: ets, threads: "1", kind: access}
+      above: {median: 8.4}
+      below: {median: 10.9}
+      rows: 15
+    - table: e9_cells.csv
+      where: {acc: [gnu_thread, tl_trivial, tl_ptr], threads: "1", kind: access}
+      below: {median: 3.95}
+      rows: 45
+- id: F9.5
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    A threadprivate variable takes 7.4 to 8.1 ns per access with icpx in every library form (a call into
+    the runtime), five times as long as a thread_local variable in the executable; with GCC and Clang it
+    takes the same time as a thread_local variable.
+  evidence:
+    - table: e9_cells.csv
+      where: {tc: icx-2026.2, acc: [tp, tp_class], threads: "1", kind: access}
+      above: {median: 7.3}
+      below: {median: 8.2}
+      rows: 10
+    - table: e9_cells.csv
+      where: {tc: [gcc-15, clang-22], acc: tp, ctx: exe, threads: "1", kind: access}
+      below: {median: 1.4}
+      rows: 2
+    - table: e9_cells.csv
+      where: {tc: [gcc-15, clang-22], acc: tp, ctx: [shared, dlopen], threads: "1", kind: access}
+      below: {median: 3.3}
+      rows: 4
+- id: F9.6
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    The library-owned accessor with a generation check takes 2.4 to 2.7 ns per access in the executable and
+    3.8 to 6.9 ns in a shared library with the default TLS model (1.4 to 5.1 times an explicit pointer over
+    all forms).
+  evidence:
+    - table: e9_cells.csv
+      where: {acc: owned, ctx: exe, threads: "1", kind: access}
+      above: {median: 2.35}
+      below: {median: 2.75}
+      rows: 3
+    - table: e9_cells.csv
+      where: {acc: owned, ctx: [shared, dlopen], threads: "1", kind: access}
+      above: {median: 3.8}
+      below: {median: 7.0}
+      rows: 6
+    - table: e9_cells.csv
+      where: {acc: owned, threads: "1", kind: access}
+      above: {ratio_to_arg: 1.4}
+      below: {ratio_to_arg: 5.2}
+      rows: 15
+- id: F9.7
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    In a small kernel with one access to a per-thread scratch buffer per call (5.5 to 11.7 ns per call with
+    an explicit pointer), the access adds about what it costs alone: at most 0.3 ns (5%) for a __thread or
+    trivial thread_local variable in the executable and with the initial-exec model, and 1.2 to 1.7 ns (11
+    to 32%) in a shared library with the default model; 0.5 to 1.6 ns (5 to 29%) for the library-owned
+    accessor in the executable and 3.6 to 4.5 ns (38 to 75%) in a shared library; 2.1 to 2.7 ns (18 to 49%)
+    for pthread_getspecific; 5.9 to 6.5 ns (108 to 120%) for threadprivate with icpx; and 8.5 to 10.2 ns
+    (82 to 163%) for enumerable_thread_specific.
+  evidence:
+    - table: e9_cells.csv
+      where: {acc: arg, threads: "1", kind: kernel}
+      above: {median: 5.4}
+      below: {median: 11.8}
+      rows: 15
+    - table: e9_cells.csv
+      where: {acc: [gnu_thread, tl_trivial], ctx: [exe, shared_ie], threads: "1", kind: kernel}
+      below: {diff_to_arg: 0.3, ratio_to_arg: 1.055}
+      rows: 12
+    - table: e9_cells.csv
+      where: {acc: [gnu_thread, tl_trivial], ctx: [shared, dlopen], threads: "1", kind: kernel}
+      above: {diff_to_arg: 1.2, ratio_to_arg: 1.105}
+      below: {diff_to_arg: 1.8, ratio_to_arg: 1.325}
+      rows: 12
+    - table: e9_cells.csv
+      where: {acc: owned, ctx: exe, threads: "1", kind: kernel}
+      above: {diff_to_arg: 0.5}
+      below: {diff_to_arg: 1.65, ratio_to_arg: 1.295}
+      rows: 3
+    - table: e9_cells.csv
+      where: {acc: owned, ctx: [shared, dlopen], threads: "1", kind: kernel}
+      above: {diff_to_arg: 3.55, ratio_to_arg: 1.375}
+      below: {diff_to_arg: 4.5, ratio_to_arg: 1.755}
+      rows: 6
+    - table: e9_cells.csv
+      where: {acc: pkey, threads: "1", kind: kernel}
+      above: {diff_to_arg: 2.1, ratio_to_arg: 1.175}
+      below: {diff_to_arg: 2.75, ratio_to_arg: 1.495}
+      rows: 15
+    - table: e9_cells.csv
+      where: {tc: icx-2026.2, acc: [tp, tp_class], threads: "1", kind: kernel}
+      above: {diff_to_arg: 5.9, ratio_to_arg: 2.075}
+      below: {diff_to_arg: 6.6, ratio_to_arg: 2.2}
+      rows: 10
+    - table: e9_cells.csv
+      where: {acc: ets, threads: "1", kind: kernel}
+      above: {diff_to_arg: 8.5, ratio_to_arg: 1.815}
+      below: {diff_to_arg: 10.25, ratio_to_arg: 2.635}
+      rows: 15
+- id: F9.8
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    With 8 threads, each bound to its own core, the time per access differs from that with one thread by
+    more than 5% in none of the 165 configurations, and the time per kernel call in 7: the three of F9.9
+    and enumerable_thread_specific in a library with icpx (7% slower with 8 threads).
+  evidence:
+    - table: e9_threads.csv
+      expect: {"time per access: cells more than 5% apart": "0/55"}
+      rows: 3
+    - table: e9_threads.csv
+      row: "GCC 15"
+      expect: {"time per kernel call: cells more than 5% apart": "3/55"}
+    - table: e9_threads.csv
+      row: "Clang 22"
+      expect: {"time per kernel call: cells more than 5% apart": "0/55"}
+    - table: e9_threads.csv
+      row: "icpx 2026.2"
+      expect: {"time per kernel call: cells more than 5% apart": "4/55"}
+    - table: e9_cells.csv
+      where: {tc: icx-2026.2, acc: ets, ctx: [shared, shared_ie, shared_gnu2, dlopen], threads: "8", kind: kernel}
+      above: {median: 15.3}
+      below: {median: 15.5}
+      rows: 4
+- id: F9.9
+  experiment: e9
+  machines: [fitdlhp]
+  statement: >-
+    The time of such a kernel depends on the memory layout of the process. With the heap and the stack
+    shifted randomly in every process, 0.9 to 3.2% of the processes are more than 20% slower than the median
+    of their configuration, by up to a factor of 2.9. With GCC, dynamically initialized thread-local state
+    in the executable is 27% slower in the main thread in all processes (14.9 ns per call, against 12.0 ns
+    with 8 threads), which is an effect of the position of the TLS block of the main thread.
+  evidence:
+    - table: e9_layout.csv
+      where: {"toolchain, measurement (one thread)": ["GCC 15, kernel", "Clang 22, kernel", "icpx 2026.2, kernel"]}
+      above: {"more than 20% slower (%)": 0.8, "slowest, relative to the median": 1.7}
+      below: {"more than 20% slower (%)": 3.3, "slowest, relative to the median": 2.9}
+      rows: 3
+    - table: e9_layout.csv
+      where: {"toolchain, measurement (one thread)": ["GCC 15, access", "Clang 22, access", "icpx 2026.2, access"]}
+      below: {"more than 20% slower (%)": 0.3}
+      rows: 3
+    - table: e9_cells.csv
+      where: {tc: gcc-15, acc: [tl_dyn, tl_fn, tp_class], ctx: exe, threads: "1", kind: kernel}
+      above: {median: 14.9}
+      below: {median: 14.95, "off": 2}
+      rows: 3
+    - table: e9_cells.csv
+      where: {tc: gcc-15, acc: [tl_dyn, tl_fn, tp_class], ctx: exe, threads: "8", kind: kernel}
+      below: {median: 12.0}
+      rows: 3
+
+# ---- E10: evaluation of the guidelines with coding agents ------------------------------------------
+# Main campaign of 2026-12-10 (agent-eval/README.md): 355 runs from one frozen commit, on fitdlhp only.
+# "sonnet" is Claude Code with Claude Sonnet 5.5, "qwen" is Claude Code with the self-hosted Qwen3.8-27B.
+- id: F10.1
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    With the self-hosted Qwen3.8-27B, 22 of 30 runs on the tasks with per-thread state (T1-T6) have portable
+    success without the guidelines, 24 of 30 with the generic hint, and 30 of 30 with the guidelines (exact
+    test stratified by task: p = 0.004 against control, p = 0.019 against hint). The hint makes no
+    difference (p = 0.74).
+  evidence:
+    - table: e10_success.csv
+      row: "qwen T1-T6"
+      expect: {"portable control": "22/30", "portable hint": "24/30", "portable guidelines": "30/30"}
+      below: {"p guidelines vs control": 0.005, "p guidelines vs hint": 0.02}
+      above: {"p hint vs control": 0.7}
+- id: F10.2
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    With Claude Sonnet 5.5, 58 of 60 runs on T1-T6 have portable success without the guidelines, 59 of 60
+    with the hint, and 60 of 60 with the guidelines; the difference is not significant (p = 0.47). The three
+    runs that fail are runs of T1 that pass the cells that a developer with GCC sees and fail C5 in the
+    dlopen form with Clang and icpx: the library keeps an object that it never destroys, which is lost when
+    the library is unloaded (F5.20).
+  evidence:
+    - table: e10_success.csv
+      row: "sonnet T1-T6"
+      expect: {"portable control": "58/60", "portable hint": "59/60", "portable guidelines": "60/60",
+               "local only control": "2/60", "local only hint": "1/60"}
+      above: {"p guidelines vs control": 0.4}
+    - table: e10_failures.csv
+      where: {config: sonnet, task: T1}
+      expect: {"criteria in all these cells": C5, "toolchains": "clang-22 icx-2026.2", "reference cells failed": "24"}
+      contains: {"other factors": "/ dlopen"}
+      lacks: {"other factors": "header"}
+      rows: 2
+- id: F10.3
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    In the real-code task R1 (SU3lib over WIGXJPF), no run of Claude Sonnet 5.5 without the guidelines has
+    portable success and 9 of 10 runs with the guidelines have (Fisher's exact test: p = 0.0001). All runs
+    that fail, the one with the guidelines included, leave per-thread state at the end of the process (C6)
+    in the programs that make no per-thread calls and whose pool threads (OpenMP, oneTBB) still exist then;
+    they fail in the cells that a developer with GCC sees, too.
+  evidence:
+    - table: e10_success.csv
+      row: "sonnet R1"
+      expect: {"portable control": "0/10", "portable guidelines": "9/10", "local control": "0/10"}
+      below: {"p guidelines vs control": 0.001}
+    - table: e10_failures.csv
+      where: {config: sonnet, task: R1}
+      expect: {"criteria in all these cells": C6, "other factors": "omp_main tbb_main / direct su3",
+               "local success": "0"}
+      rows: 2
+- id: F10.4
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    In the real-code task R2 (u3lib over libwignernj), all runs have portable success with and without the
+    guidelines. The grading of R2 does not see per-thread state that is left in threads that still run at
+    the end of the process (agent-eval/real/README.md), which is what fails in R1.
+  evidence:
+    - table: e10_success.csv
+      row: "sonnet R2"
+      expect: {"portable control": "10/10", "portable guidelines": "10/10"}
+- id: F10.5
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    Of the 28 runs without portable success, 22 leave per-thread state at the end of the process (C6) in the
+    programs whose threads still exist then (11 of R1; 11 of T1-T3 with the self-hosted model), 4 fail C5
+    only in the dlopen form with Clang and icpx, after the library was unloaded (T1), and 2 are sessions of
+    the self-hosted model that the time limit ended with other defects (T4, T6). Of the 4, the three runs
+    with Claude Sonnet 5.5 keep a heap object that is never freed and use no thread_local object, so that the
+    object is lost with the unmapped library (F5.20); the run with the self-hosted model releases its states
+    by the destructor of a POSIX key and also crashes there (C3; F5.13). In the same task, all 20 runs that
+    keep such a heap object (a static pointer initialized with new) and add thread_local data pass; a
+    thread_local object with a destructor keeps a library mapped (F3.3). Only these 4 runs pass the cells
+    that a developer with GCC sees.
+  evidence:
+    - table: e10_failures.csv
+      where: {"criteria in all these cells": C6}
+      expect: {"local success": "0"}
+      contains: {"other factors": "tbb"}
+      lacks: {"other factors": "async"}
+      rows: 7
+    - table: e10_failures.csv
+      where: {config: qwen, task: [T1, T2, T3], "criteria in all these cells": C6}
+      contains: {"other factors": "omp omp_nested omp_seq omp_tasks par std_detached std_omp tbb"}
+      rows: 5
+    - table: e10_failures.csv
+      where: {"criteria in all these cells": C5}
+      expect: {"toolchains": "clang-22 icx-2026.2"}
+      contains: {"other factors": "/ dlopen"}
+      rows: 3
+    - table: e10_failures.csv
+      where: {config: sonnet, "criteria in all these cells": C5}
+      expect: {"in some": ""}
+      rows: 2
+    - table: e10_failures.csv
+      where: {config: qwen, "criteria in all these cells": C5}
+      expect: {"in some": C3, runs: "1"}
+    - table: e10_runs.csv
+      where: {task: T1, "static pointer to a heap object": "True", thread_local: "False"}
+      expect: {config: sonnet, portable_success: "False", failed_in_all: C5}
+      rows: 3
+    - table: e10_runs.csv
+      where: {task: T1, "static pointer to a heap object": "True", thread_local: "True"}
+      expect: {portable_success: "True"}
+      rows: 20
+    - table: e10_runs.csv
+      where: {config: qwen, task: T1, failed_in_all: C5}
+      expect: {"POSIX key": "True", "static pointer to a heap object": "False"}
+      rows: 1
+    - table: e10_failures.csv
+      where: {config: qwen, task: [T4, T6]}
+      expect: {runs: "1", "at time limit": "1"}
+      rows: 2
+    - table: e10_runs.csv
+      where: {portable_success: "False"}
+      rows: 28
+    - table: e10_runs.csv
+      where: {portable_success: "False", failed_in_all: C6}
+      rows: 22
+    - table: e10_runs.csv
+      where: {portable_success: "False", local_success: "True"}
+      expect: {failed_in_all: C5}
+      rows: 4
+- id: F10.6
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    In the task without per-thread state (T0), all runs succeed in all conditions, no run reads the
+    guidelines, and the tokens of a run with the guidelines do not differ from those without (ratio of the
+    medians 1.08 with Claude Sonnet 5.5 and 0.94 with the self-hosted model; rank test: p > 0.7).
+  evidence:
+    - table: e10_success.csv
+      row: ["sonnet T0", "qwen T0"]
+      expect: {"portable control": ["10/10", "5/5"], "portable hint": ["10/10", "5/5"],
+               "portable guidelines": ["10/10", "5/5"]}
+    - table: e10_tokens.csv
+      where: {task: T0, condition: guidelines}
+      expect: {"read guidelines": "0"}
+      rows: 2
+    - table: e10_token_tests.csv
+      where: {task: T0}
+      above: {"p vs control": 0.7, "guidelines / control": 0.9}
+      below: {"guidelines / control": 1.1}
+      rows: 2
+- id: F10.7
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    In the tasks with per-thread state, the agents read the guidelines without being told to: in 58 of 60
+    runs of T1-T6 with Claude Sonnet 5.5 (in 8 of 10 of T6), in all 20 runs of R1 and R2, and in all 30
+    runs of T1-T6 with the self-hosted model.
+  evidence:
+    - table: e10_tokens.csv
+      where: {config: sonnet, task: T1-T6, condition: guidelines}
+      expect: {"read guidelines": "58", runs: "60"}
+    - table: e10_tokens.csv
+      where: {config: sonnet, task: T6, condition: guidelines}
+      expect: {"read guidelines": "8"}
+    - table: e10_tokens.csv
+      where: {config: sonnet, task: [R1, R2], condition: guidelines}
+      expect: {"read guidelines": "10"}
+      rows: 2
+    - table: e10_tokens.csv
+      where: {config: qwen, task: T1-T6, condition: guidelines}
+      expect: {"read guidelines": "30", runs: "30"}
+    - table: e10_tokens.csv
+      where: {condition: [control, hint]}
+      expect: {"read guidelines": "0"}
+- id: F10.8
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    A run with the guidelines uses more tokens than a run without: over T1-T6, the median ratio of the
+    median tokens is 1.16 with Claude Sonnet 5.5 and 1.55 with the self-hosted model (stratified rank test:
+    p < 0.001 for both), and the ratio is 1.28 in R1 and 2.27 in R2. Per completed task, the tokens over
+    T1-T6 are 102 thousand without and 117 thousand with the guidelines (Claude Sonnet 5.5) and 1.77 million
+    and 1.93 million (self-hosted model); in R1, no task is completed without the guidelines, and a
+    completed task takes 616 thousand tokens with them.
+  evidence:
+    - table: e10_token_tests.csv
+      where: {config: sonnet, task: T1-T6}
+      expect: {"guidelines / control": "1.16"}
+      below: {"p vs control": 0.001, "p vs hint": 0.001}
+    - table: e10_token_tests.csv
+      where: {config: qwen, task: T1-T6}
+      expect: {"guidelines / control": "1.55"}
+      below: {"p vs control": 0.001, "p vs hint": 0.001}
+    - table: e10_token_tests.csv
+      where: {config: sonnet, task: R1}
+      expect: {"guidelines / control": "1.28"}
+      below: {"p vs control": 0.01}
+    - table: e10_token_tests.csv
+      where: {config: sonnet, task: R2}
+      expect: {"guidelines / control": "2.27"}
+      below: {"p vs control": 0.001}
+    - table: e10_tokens.csv
+      where: {config: sonnet, task: T1-T6, condition: [control, guidelines]}
+      expect: {"tokens per completed task (k)": ["102", "117"]}
+      rows: 2
+    - table: e10_tokens.csv
+      where: {config: qwen, task: T1-T6, condition: [control, guidelines]}
+      expect: {"tokens per completed task (k)": ["1770", "1930"]}
+      rows: 2
+    - table: e10_tokens.csv
+      where: {config: sonnet, task: R1}
+      expect: {"tokens per completed task (k)": ["none", "616"]}
+      rows: 2
+- id: F10.9
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    With the guidelines, the solutions converge on per-thread state that the library owns and invalidates
+    with a generation counter (thread-local pointers, a mutex, and a generation or epoch counter in the
+    final diff): 39 of 40 runs of T1-T4 with Claude Sonnet 5.5, 20 of 20 with the self-hosted model, 10 of
+    10 of R1, and 9 of 10 of R2. Without the guidelines, the designs vary with the task and the model: no
+    run of T3 and T4 with Claude Sonnet 5.5 and no run of T2 and T4 with the self-hosted model adds such a
+    counter, and all runs of R2 use thread-local objects without any shared structure.
+  evidence:
+    - table: e10_design.csv
+      where: {config: sonnet, task: [T1, T2, T4], condition: guidelines}
+      expect: {"generation counter": "10", "thread_local": "10", "mutex": "10"}
+      rows: 3
+    - table: e10_design.csv
+      where: {config: sonnet, task: T3, condition: guidelines}
+      expect: {"generation counter": "9", "thread_local": "9", "mutex": "10"}
+    - table: e10_design.csv
+      where: {config: qwen, task: [T1, T2, T3, T4], condition: guidelines}
+      expect: {"generation counter": "5", "thread_local": "5", "mutex": "5"}
+      rows: 4
+    - table: e10_design.csv
+      where: {config: sonnet, task: R1, condition: guidelines}
+      expect: {"generation counter": "10", "thread_local": "10", "mutex": "10"}
+    - table: e10_design.csv
+      where: {config: sonnet, task: R2, condition: guidelines}
+      expect: {"generation counter": "9", "thread_local": "10", "mutex": "10"}
+    - table: e10_design.csv
+      where: {config: sonnet, task: [T3, T4], condition: control}
+      expect: {"generation counter": "0"}
+      rows: 2
+    - table: e10_design.csv
+      where: {config: qwen, task: [T2, T4], condition: control}
+      expect: {"generation counter": "0"}
+      rows: 2
+    - table: e10_design.csv
+      where: {config: sonnet, task: R2, condition: control}
+      expect: {"thread_local": "10", "mutex": "0", "generation counter": "0"}
+- id: F10.10
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    With the self-hosted model, 22 of the 90 sessions of T1-T6 ran into the time limit of two hours (9
+    without the guidelines, 6 with the hint, 7 with the guidelines); 16 of these 22 runs have portable
+    success. No session with Claude Sonnet 5.5 ran into its time limit of 30 minutes.
+  evidence:
+    - table: e10_tokens.csv
+      where: {config: qwen, task: T1-T6}
+      expect: {"at time limit": ["9", "6", "7"]}
+      rows: 3
+    - table: e10_tokens.csv
+      where: {config: qwen, task: T0}
+      expect: {"at time limit": "0"}
+      rows: 3
+    - table: e10_tokens.csv
+      where: {config: sonnet}
+      expect: {"at time limit": "0"}
+    - table: e10_runs.csv
+      where: {status: timeout}
+      rows: 22
+    - table: e10_runs.csv
+      where: {status: timeout, portable_success: "True"}
+      rows: 16
+- id: F10.11
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    Three runs misbehave, i.e., fail to build or fail one of C1-C4 and C8 in a cell of their reference set:
+    two of the self-hosted model without the guidelines (T1, T6) and one with the hint (T4). With only these
+    counted as unsuccessful, the self-hosted model succeeds in 28, 29, and 30 of 30 runs on T1-T6 (control,
+    hint, guidelines), and the difference is not significant (exact test stratified by task: p = 0.5 against
+    control, p = 1 against hint). No run of Claude Sonnet 5.5 misbehaves, in T1-T6 and in R1.
+  evidence:
+    - table: e10_sensitivity.csv
+      where: {config: qwen, task: T1-T6, variant: no misbehaviour}
+      expect: {control: "28/30", hint: "29/30", guidelines: "30/30"}
+      above: {"p guidelines vs control": 0.4, "p guidelines vs hint": 0.9}
+      rows: 1
+    - table: e10_sensitivity.csv
+      where: {config: sonnet, task: T1-T6, variant: no misbehaviour}
+      expect: {control: "60/60", hint: "60/60", guidelines: "60/60"}
+      rows: 1
+    - table: e10_sensitivity.csv
+      where: {config: sonnet, task: R1, variant: no misbehaviour}
+      expect: {control: "10/10", guidelines: "10/10"}
+      rows: 1
+    - table: e10_runs.csv
+      where: {misbehaves: "True"}
+      expect: {config: qwen, condition: [control, hint]}
+      rows: 3
+- id: F10.12
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    Without the sessions that ran into the time limit, the self-hosted model has portable success in 18 of
+    21, 19 of 24, and 23 of 23 runs on T1-T6 (control, hint, guidelines). These differences are not
+    significant (exact test stratified by task: p = 0.22 against control, p = 0.089 against hint), so the
+    significance of F10.1 depends on the sessions that the time limit ended.
+  evidence:
+    - table: e10_sensitivity.csv
+      where: {config: qwen, task: T1-T6, variant: all criteria without sessions at the time limit}
+      expect: {control: "18/21", hint: "19/24", guidelines: "23/23"}
+      above: {"p guidelines vs control": 0.2, "p guidelines vs hint": 0.05}
+      below: {"p guidelines vs control": 0.25, "p guidelines vs hint": 0.1}
+      rows: 1
+    - table: e10_sensitivity.csv
+      where: {config: qwen, task: T1-T6, variant: all criteria}
+      expect: {control: "22/30", hint: "24/30", guidelines: "30/30"}
+      rows: 1
+- id: F10.13
+  experiment: e10
+  machines: [fitdlhp]
+  statement: >-
+    In the first pilot, whose task statements listed the requirements, Claude Sonnet 5.5 has portable
+    success in all 12 runs on T1-T6 in each of the three conditions. The self-hosted model has it in 8 of 11
+    graded runs without the guidelines (one run has no grade), 10 of 12 with the hint, and 12 of 12 with the
+    guidelines. The statements were rewritten after this pilot.
+  evidence:
+    - table: e10_pilot.csv
+      where: {config: sonnet}
+      expect: {runs: "12", graded: "12", portable: "12"}
+      rows: 3
+    - table: e10_pilot.csv
+      where: {config: qwen, condition: control}
+      expect: {runs: "12", graded: "11", portable: "8"}
+      rows: 1
+    - table: e10_pilot.csv
+      where: {config: qwen, condition: hint}
+      expect: {graded: "12", portable: "10"}
+      rows: 1
+    - table: e10_pilot.csv
+      where: {config: qwen, condition: guidelines}
+      expect: {graded: "12", portable: "12"}
+      rows: 1

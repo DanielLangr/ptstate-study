@@ -1,0 +1,27 @@
+# E2: thread-local mechanisms x thread sources (RQ2). A header-only library (libs/e2/tl.hpp) defines
+# per-thread data with one mechanism; the program (programs/e2/main.cpp) uses them from threads of one
+# threading API. Every program is compiled with OpenMP and linked with oneTBB, so that all sources are
+# available in every build; a mechanism that a compiler rejects is recorded as build_failed.
+experiment: e2
+repetitions: 5
+valgrind: true
+timeout: 60
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+  mechanisms: [gnu_thread, gnu_ptr, tl_trivial, tl_class_ns, tl_class_fn, tl_class_member, tp_trivial,
+               tp_class_ns, tp_class_ns_decl, tp_class_fn, tp_class_member, pkey, tss, tbb_ets]
+  sources: [main, omp, omp_bystander, std_thread, std_bystander, async, pthread, tbb, par, detached]
+artifacts:
+  - name: "{mech}-{tc}"
+    for: {tc: $toolchains, mech: $mechanisms}
+    toolchain: "{tc}"
+    out: "bin/{mech}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DPTS_MECH_{mech} {PROBE}
+      {S}/programs/e2/main.cpp -o {out} -ltbb
+configs:
+  - id: "{mech}.{src}.tc={tc}"
+    for: {tc: $toolchains, mech: $mechanisms, src: $sources}
+    needs: ["{mech}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {src}"

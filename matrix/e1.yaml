@@ -1,0 +1,79 @@
+# E1: mapping of API-level threads to OS threads (RQ1). Programs only, no library; the probe records
+# which OS thread serves which API-level thread and which threads are alive at exit.
+experiment: e1
+repetitions: 5
+valgrind: false
+timeout: 60
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+
+artifacts:
+  - name: "{prog}-{tc}"
+    for: {tc: $toolchains, prog: [omp, cxx, pthread, tbb]}
+    toolchain: "{tc}"
+    out: "bin/{prog}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {PROBE}
+      {S}/programs/e1/{prog}.cpp -o {out} -ltbb
+configs:
+  - id: "omp.{scenario}.wait={wait}.tc={tc}"
+    for:
+      tc: $toolchains
+      scenario: [regions, set_num_threads, nested, nested_inactive, std_callers, std_callers_seq,
+                 pause, tasks_untied, tasks_tied]
+      wait: [default, passive]
+    needs: ["omp-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_WAIT_POLICY: "{wait}"}
+    run: "{A0} {scenario}"
+    labels: {family: omp, variant: "wait={wait}"}
+  # Uses of OpenMP after a hard pause: regions inlined into the function that calls the pause, with and
+  # without a num_threads clause, and constructs and routines in functions that are not inlined. A failing
+  # process may hang, hence the short timeout.
+  - id: "omp.{scenario}.wait={wait}.tc={tc}"
+    for:
+      tc: $toolchains
+      scenario: [pause_inlined, pause_inlined_default, pause_critical, pause_critical_region,
+                 pause_critical_first, pause_thread_num, pause_thread_num_later, pause_other]
+      wait: [default, passive]
+    needs: ["omp-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_WAIT_POLICY: "{wait}", OMP_NUM_THREADS: "4"}
+    timeout: 20
+    run: "{A0} {scenario}"
+    labels: {family: omp, variant: "wait={wait}"}
+  - id: "omp.regions.dynamic.tc={tc}"
+    for: {tc: $toolchains}
+    needs: ["omp-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_DYNAMIC: "true"}
+    run: "{A0} regions"
+    labels: {family: omp, scenario: regions, variant: dynamic}
+  - id: "omp.regions.proc_bind.tc={tc}"
+    for: {tc: $toolchains}
+    needs: ["omp-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_PROC_BIND: "true"}
+    run: "{A0} regions"
+    labels: {family: omp, scenario: regions, variant: proc_bind}
+  - id: "omp.nested.hot_teams.tc={tc}"
+    for: {tc: [clang-22, icx-2026.2]}
+    needs: ["omp-{tc}"]
+    toolchains: ["{tc}"]
+    env: {KMP_HOT_TEAMS_MAX_LEVEL: "2", KMP_HOT_TEAMS_MODE: "1"}
+    run: "{A0} nested"
+    labels: {family: omp, scenario: nested, variant: hot_teams}
+  - id: "{prog}.{scenario}.tc={tc}"
+    for:
+      tc: $toolchains
+      prog: [cxx, pthread, tbb]
+      scenario: [thread, jthread, async, deferred, par, detached, create, exit, parallel_for, arena,
+                 observer, finalize]
+    where: >-
+      (prog == 'cxx' and scenario in ('thread', 'jthread', 'async', 'deferred', 'par', 'detached')) or
+      (prog == 'pthread' and scenario in ('create', 'exit', 'detached')) or
+      (prog == 'tbb' and scenario in ('parallel_for', 'arena', 'observer', 'finalize'))
+    needs: ["{prog}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scenario}"
+    labels: {family: "{prog}", variant: default}

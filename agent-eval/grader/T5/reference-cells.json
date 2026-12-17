@@ -1,0 +1,103 @@
+{
+ "task": "T5",
+ "cells": [
+  "t5.e2.main.tc=gcc-15",
+  "t5.e2.omp_bystander.tc=gcc-15",
+  "t5.e2.std_thread.tc=gcc-15",
+  "t5.e2.std_bystander.tc=gcc-15",
+  "t5.e2.async.tc=gcc-15",
+  "t5.e2.pthread.tc=gcc-15",
+  "t5.e2.main.tc=clang-22",
+  "t5.e2.omp.tc=clang-22",
+  "t5.e2.omp_bystander.tc=clang-22",
+  "t5.e2.std_thread.tc=clang-22",
+  "t5.e2.std_bystander.tc=clang-22",
+  "t5.e2.async.tc=clang-22",
+  "t5.e2.pthread.tc=clang-22",
+  "t5.e2.main.tc=icx-2026.2",
+  "t5.e2.omp.tc=icx-2026.2",
+  "t5.e2.omp_bystander.tc=icx-2026.2",
+  "t5.e2.std_thread.tc=icx-2026.2",
+  "t5.e2.std_bystander.tc=icx-2026.2",
+  "t5.e2.async.tc=icx-2026.2",
+  "t5.e2.pthread.tc=icx-2026.2",
+  "t5.multi.omp.O0.a_first.tc=clang-22",
+  "t5.multi.omp.O0.b_first.tc=clang-22",
+  "t5.multi.omp.O2.a_first.tc=clang-22",
+  "t5.multi.omp.O2.b_first.tc=clang-22",
+  "t5.multi.mixed.O0.a_first.tc=clang-22",
+  "t5.multi.mixed.O0.b_first.tc=clang-22",
+  "t5.multi.mixed.O2.a_first.tc=clang-22",
+  "t5.multi.mixed.O2.b_first.tc=clang-22",
+  "t5.multi.omp.O0.a_first.tc=icx-2026.2",
+  "t5.multi.omp.O0.b_first.tc=icx-2026.2",
+  "t5.multi.omp.O2.a_first.tc=icx-2026.2",
+  "t5.multi.omp.O2.b_first.tc=icx-2026.2",
+  "t5.multi.mixed.O0.a_first.tc=icx-2026.2",
+  "t5.multi.mixed.O0.b_first.tc=icx-2026.2",
+  "t5.multi.mixed.O2.a_first.tc=icx-2026.2",
+  "t5.multi.mixed.O2.b_first.tc=icx-2026.2"
+ ],
+ "not_passed_by_reference": {
+  "t5.e2.omp.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.e2.tbb.tc=gcc-15": [
+   "C5",
+   "C6"
+  ],
+  "t5.e2.par.tc=gcc-15": [
+   "C5",
+   "C6"
+  ],
+  "t5.e2.detached.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.e2.tbb.tc=clang-22": [
+   "C5",
+   "C6"
+  ],
+  "t5.e2.par.tc=clang-22": [
+   "C5",
+   "C6"
+  ],
+  "t5.e2.detached.tc=clang-22": [
+   "C6"
+  ],
+  "t5.e2.tbb.tc=icx-2026.2": [
+   "C5",
+   "C6"
+  ],
+  "t5.e2.par.tc=icx-2026.2": [
+   "C5",
+   "C6"
+  ],
+  "t5.e2.detached.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t5.multi.omp.O0.a_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.omp.O0.b_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.omp.O2.a_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.omp.O2.b_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.mixed.O0.a_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.mixed.O0.b_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.mixed.O2.a_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.mixed.O2.b_first.tc=gcc-15": [
+   "C6"
+  ]
+ }
+}

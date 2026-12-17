@@ -1,0 +1,12 @@
+\begin{tabular}{@{}llll@{}}
+\toprule
+API-level threads that found a value of a previous one & GCC & Clang & icpx \\
+\midrule
+OpenMP regions of 4, 2, 4 threads; reset: no & 4 of 10 & 6 of 10 & 6 of 10 \\
+OpenMP regions of 4, 2, 4 threads; reset: yes & 0 of 10 & 0 of 10 & 0 of 10 \\
+3 calls of tbb::parallel\_for, 32 tasks each; reset: no & 86 of 96 & 86-87 of 96 & 86 of 96 \\
+3 calls of tbb::parallel\_for, 32 tasks each; reset: yes & 0 of 96 & 0 of 96 & 0 of 96 \\
+2 batches of 3 std::threads; reset: no & 0 of 6 & 0 of 6 & 0 of 6 \\
+2 batches of 3 std::threads; reset: yes & 0 of 6 & 0 of 6 & 0 of 6 \\
+\bottomrule
+\end{tabular}

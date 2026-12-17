@@ -1,0 +1,3 @@
+[submodule "agent-eval/guidelines"]
+	path = agent-eval/guidelines
+	url = https://github.com/DanielLangr/ptstate-guidelines.git

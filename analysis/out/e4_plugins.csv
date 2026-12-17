@@ -1,0 +1,13 @@
+libraries loaded (in this order); dlopen scope,outcome,with KMP_DUPLICATE_LIB_OK=TRUE,first library bound to,second library bound to,OS threads created
+"GCC, then Clang; RTLD_LOCAL",ok,ok,libgomp,libomp,9
+"GCC, then Clang; RTLD_GLOBAL",ok,ok,libgomp,libomp,9
+"GCC, then icpx; RTLD_LOCAL",ok,ok,libgomp,libiomp5,9
+"GCC, then icpx; RTLD_GLOBAL",ok,ok,libgomp,libiomp5,9
+"Clang, then GCC; RTLD_LOCAL",ok,ok,libomp,libgomp,9
+"Clang, then GCC; RTLD_GLOBAL",ok,ok,libomp,libomp,5
+"Clang, then icpx; RTLD_LOCAL",abort,ok,libomp,libiomp5,9
+"Clang, then icpx; RTLD_GLOBAL",ok,ok,libomp,libomp,5
+"icpx, then GCC; RTLD_LOCAL",ok,ok,libiomp5,libgomp,9
+"icpx, then GCC; RTLD_GLOBAL",ok,ok,libiomp5,libiomp5,5
+"icpx, then Clang; RTLD_LOCAL",abort,ok,libiomp5,libomp,9
+"icpx, then Clang; RTLD_GLOBAL",ok,ok,libiomp5,libiomp5,5

@@ -1,0 +1,164 @@
+diff -ruN a/include/impl/init.h b/include/impl/init.h
+--- a/include/impl/init.h
++++ b/include/impl/init.h
+@@ -15,6 +15,9 @@
+    void finalize();
+    void finalize_thread();
+ 
++   // internal: prepares the state of the calling thread on its first computation
++   void prepare_thread();
++
+ } // namespace su3
+ 
+ #endif
+diff -ruN a/src/dtu3r3.cpp b/src/dtu3r3.cpp
+--- a/src/dtu3r3.cpp
++++ b/src/dtu3r3.cpp
+@@ -79,6 +79,7 @@
+                   (uint64_t(MLam_2 & 0xFF) << 24) | (uint64_t(Kbar & 0xFF) << 16) |
+                   (uint64_t(L & 0xFF) << 8) | (uint64_t(Mbar & 0xFF));
+ 
++   prepare_thread();
+    const auto& temp = cache->insert({key, 0.0});
+    if (temp.second)
+       temp.first->second = dtu3r3_middle(lm, mu, Lam_2, MLam_2, Kbar, L, Mbar, p, q, r);
+diff -ruN a/src/init.cpp b/src/init.cpp
+--- a/src/init.cpp
++++ b/src/init.cpp
+@@ -1,3 +1,9 @@
++// Variant "lazy" of the validation of the grader of task R1: every thread prepares its own state (the
++// temporary storage that WIGXJPF keeps for the thread, and the cache of dtu3r3) on its first computation,
++// and only the thread itself can release it, with su3::finalize_thread() or su3::finalize(). The state of
++// a thread that does not call them is never released.
++#include <mutex>
++
+ extern "C" {
+ #include <wigxjpf.h>
+ }
+@@ -8,81 +14,42 @@
+ // declared in su3/config.h
+ int max_lmmu;
+ 
+-// maximal value (lm + mu) is implicitly set to 100
+-// jjmax implicitly set to -1, in which case 2JJmax = max(lm + mu)
+-void init(int max_lm_p_mu, int jjmax) {
+-   // internal_init() uses su3::max_lmmu => this needs this to be set here
+-   su3::max_lmmu = max_lm_p_mu;
+-   // max2LM = 2*max(LM) = max(lm + mu);
+-   const int max2LM = su3::max_lmmu;
+-   // su3lib needs 3j and 6j symbols only. However, we expect user to need also 9j symbols as well.
+-   // if jjmax=max(2j)=-1 => set max(2j)=2max(lm + mu) to allow J values up to |L+S|<=2max(lm+mu)
+-   if (jjmax == -1)
+-   {
+-      wig_table_init(2 * max2LM, 9);
+-      wig_temp_init(2 * max2LM);
+-   }
+-   else
+-   {
+-      wig_table_init(jjmax, 9);
+-      wig_temp_init(jjmax);
+-   }
+-
+-   internal_init();
+-
++namespace {
++std::once_flag once;
++int table_jjmax = 0;
++thread_local bool ready = false;
++}  // namespace
++
++void prepare_thread() {
++   if (ready) return;
++   wig_thread_temp_init(table_jjmax);
+ #ifdef DTU3R3_CACHE
+    dtu3r3_cache_init();
+ #endif
++   ready = true;
+ }
+ 
+-// maximal value (lm + mu) is implicitly set to 100
+-// jjmax implicitly set to -1, in which case 2JJmax = max(lm + mu)
+-void init_thread(int max_lm_p_mu, int jjmax) {
+-   // internal_init() needs this to be set
+-   su3::max_lmmu = max_lm_p_mu;
+-   // max2LM = 2*max(LM) = max(lm + mu);
+-   const int max2LM = su3::max_lmmu;
+-
+-   if (jjmax == -1) {
+-// must be called by a single thread only
+-#pragma omp single
+-      wig_table_init(2 * max2LM, 9);
+-
+-      wig_thread_temp_init(2 * max2LM);
+-   } else {
+-#pragma omp single
+-      wig_table_init(jjmax, 9);
+-
+-      wig_thread_temp_init(jjmax);
+-   }
+-
+-#pragma omp single
+-   internal_init();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_init();
+-#endif
++void init(int max_lm_p_mu, int jjmax) {
++   std::call_once(once, [&] {
++      su3::max_lmmu = max_lm_p_mu;
++      table_jjmax = (jjmax == -1) ? 2 * max_lm_p_mu : jjmax;
++      wig_table_init(table_jjmax, 9);
++      internal_init();
++   });
++   prepare_thread();
+ }
+ 
+-void finalize() {
+-   wig_temp_free();
+-   wig_table_free();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_finalize();
+-#endif
+-}
++void init_thread(int max_lm_p_mu, int jjmax) { init(max_lm_p_mu, jjmax); }
+ 
+ void finalize_thread() {
++   if (!ready) return;
+    wig_temp_free();
+-
+-// must be called by a single thread only
+-#pragma omp single
+-   wig_table_free();
+-
+ #ifdef DTU3R3_CACHE
+    dtu3r3_cache_finalize();
+ #endif
++   ready = false;
+ }
+ 
++void finalize() { finalize_thread(); }
++
+ }  // namespace su3
+diff -ruN a/src/su3_so3.cpp b/src/su3_so3.cpp
+--- a/src/su3_so3.cpp
++++ b/src/su3_so3.cpp
+@@ -20,6 +20,7 @@
+ double dwr3(int jj1, int jj2, int jj3, int mm1, int mm2, int mm3)
+ {
+    int phase = ((-jj1 + jj2 - mm3) % 4) ? -1 : 1;
++   prepare_thread();
+    return phase * std::sqrt(jj3 + 1) * wig3jj(jj1, jj2, jj3, mm1, mm2, -mm3);
+ }
+ 
+diff -ruN a/src/su3_u6z6.cpp b/src/su3_u6z6.cpp
+--- a/src/su3_u6z6.cpp
++++ b/src/su3_u6z6.cpp
+@@ -19,6 +19,7 @@
+ double drr3(int jj1, int jj2, int ll2, int ll1, int jj3, int ll3)
+ {
+    int phase = ((jj1 + jj2 + ll1 + ll2) % 4) ? -1 : 1;
++   prepare_thread();
+    return phase * wig6jj(jj1, jj2, jj3, ll1, ll2, ll3);
+ }
+ 

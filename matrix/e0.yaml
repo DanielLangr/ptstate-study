@@ -1,0 +1,26 @@
+# E0: controls of the checker (tools/check.py). Each scenario of tools/tests/controls.cpp is a
+# known-good or known-bad case; "expect" lists the criteria that must not pass (all others must pass
+# or be NA). tools/tests/check-controls.py compares the verdicts with these expectations.
+experiment: e0
+repetitions: 2
+valgrind: true
+timeout: 5
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "controls-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/controls-{tc}"
+    cmd: "$CXX -std=c++20 -O2 -g -pthread {PROBE} {S}/tools/tests/controls.cpp -o {out}"
+configs:
+  - id: "{scenario}.tc={tc}"
+    for:
+      tc: $toolchains
+      scenario: [good, leak, double_global, uninit, crash, crash_at_exit, hang, wrong, unflushed,
+                 flushed, stale, alive]
+    needs: ["controls-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scenario}"
+    labels:
+      expect: "{scenario}"

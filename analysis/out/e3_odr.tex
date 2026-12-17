@@ -1,0 +1,14 @@
+\begin{tabular}{@{}llll@{}}
+\toprule
+variant (type, optimization, link order) & gcc-15 & clang-22 & icx-2026.2 \\
+\midrule
+class, O0, omp first & does not build & threadprivate 12, thread\_local 0 calls; instances: main 1, others 4 & does not build \\
+class, O0, plain first & does not build & threadprivate 0, thread\_local 12 calls; instances: main 1, others 4 & does not build \\
+class, O2, omp first & does not build & threadprivate 6, thread\_local 6 calls; instances: main 1, others 4 & does not build \\
+class, O2, plain first & does not build & threadprivate 6, thread\_local 6 calls; instances: main 1, others 4 & does not build \\
+trivial, O0, omp first & threadprivate 12, thread\_local 0 calls; instances: main 0, others 0 & threadprivate 12, thread\_local 0 calls; instances: main 0, others 0 & does not build \\
+trivial, O0, plain first & threadprivate 0, thread\_local 12 calls; instances: main 0, others 0 & threadprivate 0, thread\_local 12 calls; instances: main 0, others 0 & does not build \\
+trivial, O2, omp first & threadprivate 6, thread\_local 6 calls; instances: main 0, others 0 & threadprivate 6, thread\_local 6 calls; instances: main 0, others 0 & does not build \\
+trivial, O2, plain first & threadprivate 6, thread\_local 6 calls; instances: main 0, others 0 & threadprivate 6, thread\_local 6 calls; instances: main 0, others 0 & does not build \\
+\bottomrule
+\end{tabular}

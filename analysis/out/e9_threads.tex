@@ -1,0 +1,9 @@
+\begin{tabular}{@{}lllll@{}}
+\toprule
+toolchain & time per access, 8 threads relative to 1 (\%) & time per access: cells more than 5\% apart & time per kernel call, 8 threads relative to 1 (\%) & time per kernel call: cells more than 5\% apart \\
+\midrule
+GCC 15 & -2.6 to +1.0 & 0/55 & -19.9 to +0.3 & 3/55 \\
+Clang 22 & -0.0 to +0.5 & 0/55 & -2.1 to +2.1 & 0/55 \\
+icpx 2026.2 & -0.7 to +0.9 & 0/55 & -2.4 to +7.2 & 4/55 \\
+\bottomrule
+\end{tabular}

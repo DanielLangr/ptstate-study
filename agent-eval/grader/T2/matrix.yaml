@@ -1,0 +1,72 @@
+# Grading matrix of task T2: the submitted library (mounted at /submission) under the program scenarios of
+# E5 with the three toolchains and in the three forms, for existing programs (proto "old": global and
+# per-thread calls; calls "boundary", or "naive" where the calls are repeated in an initialized thread) and
+# for new programs (proto "new": global calls only). Expanded by tools/matrix.py.
+experiment: t2
+repetitions: 3
+valgrind: true
+timeout: 10
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+  protos: [old, new]
+  scenarios: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp, std_batches, std_detached, async,
+              pthread_exit, exit_in_worker, exit_busy, exit_busy_nofin, tbb, par,
+              late_use, late_use_nofin]
+  naive_scenarios: [omp_seq, omp, omp_nested, omp_tasks, omp_pause, std_omp, late_use]
+artifacts:
+  - name: "lib-{proto}-{tc}"
+    for: {tc: $toolchains, proto: $protos}
+    toolchain: "{tc}"
+    out: "lib/tabkit-{proto}-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -I/submission/include
+      $([ {proto} = new ] && echo -DPROTO_NEW) {S}/agent-eval/grader/T2/shim.cpp -o {out} -ltbb {PROBE}
+  - name: "prog-header-{proto}-{tc}"
+    for: {tc: $toolchains, proto: $protos}
+    toolchain: "{tc}"
+    out: "bin/header-{proto}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include
+      $([ {proto} = new ] && echo -DPROTO_NEW) {S}/programs/e5/main.cpp
+      {S}/agent-eval/grader/T2/shim.cpp -o {out} -ltbb {PROBE}
+  - name: "prog-shared-{proto}-{tc}"
+    for: {tc: $toolchains, proto: $protos}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/shared-{proto}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e5/main.cpp {B}/lib/tabkit-{proto}-{tc}.so
+      -Wl,-rpath,{B}/lib -o {out} -ltbb {PROBE}
+  - name: "prog-dlopen-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/dlopen-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DFORM_DLOPEN {S}/programs/e5/main.cpp -o {out} -ltbb -ldl
+      {PROBE}
+configs:
+  - id: "{proto}.{scen}.boundary.header.tc={tc}"
+    for: {tc: $toolchains, proto: $protos, scen: $scenarios}
+    needs: ["prog-header-{proto}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: header, calls: boundary}
+  - id: "old.{scen}.naive.header.tc={tc}"
+    for: {tc: $toolchains, scen: $naive_scenarios}
+    needs: ["prog-header-old-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} naive"
+    labels: {form: header, calls: naive, proto: old}
+  - id: "{proto}.{scen}.boundary.shared.tc={tc}"
+    for: {tc: $toolchains, proto: $protos, scen: $scenarios}
+    needs: ["prog-shared-{proto}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary"
+    labels: {form: shared, calls: boundary}
+  - id: "{proto}.{scen}.boundary.dlopen.tc={tc}"
+    for: {tc: $toolchains, proto: $protos, scen: $scenarios}
+    where: "scen not in ('late_use', 'late_use_nofin', 'exit_busy', 'exit_busy_nofin')"
+    needs: ["prog-dlopen-{tc}", "lib-{proto}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} boundary {A1}"
+    labels: {form: dlopen, calls: boundary}

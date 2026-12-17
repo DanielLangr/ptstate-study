@@ -1,0 +1,16 @@
+\begin{tabular}{@{}llll@{}}
+\toprule
+use of OpenMP after omp\_pause\_resource\_all(omp\_pause\_hard) & libgomp (gcc-15) & libomp (clang-22) & libiomp5 (icx-2026.2) \\
+\midrule
+parallel region in a function that is not inlined into the one that calls the pause & passes & passes & passes \\
+parallel region with a num\_threads clause, inlined into the function that calls the pause & passes & fails: hangs & fails: signal 11 \\
+parallel region without the clause, inlined into the function that calls the pause & passes & passes & passes \\
+inlined region with the clause: threads of the region that began (of 4) & 4 & 0 & 0 \\
+critical constructs executed before the pause and again after it & passes & fails: signal 11 & passes \\
+the same, with another parallel region between the pause and the second execution & passes & fails: signal 11 & passes \\
+critical constructs executed for the first time after the pause & passes & passes & passes \\
+omp\_get\_thread\_num() in the sequential part as the first use of OpenMP after the pause & passes & fails: signal 11 & passes \\
+omp\_get\_thread\_num() in the sequential part after a region that follows the pause & passes & passes & passes \\
+other constructs and routines: omp\_get\_max\_threads() as the first use, atomic, single, barrier, loop with schedule(dynamic) and reduction, task, taskwait, locks & passes & passes & passes \\
+\bottomrule
+\end{tabular}

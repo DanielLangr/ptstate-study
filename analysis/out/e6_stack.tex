@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+A built on B with; program; B used & table initialized & of these, while one is alive & states of B created & never released & runs with a use of missing state or table & criteria failed \\
+\midrule
+orphaned omp single; OpenMP regions 4, 2, 4 after sequential use; B used through A only & 4 & 3 & 11 & 1 & G: 4/6; C: 2/6; I: 6/6 & C1 C2 C4 C5 C6 \\
+orphaned omp single; OpenMP regions 4, 2, 4 after sequential use; B used through A and directly & 4 & 3 & 21 & 11 & G: 6/6; C: 5/6; I: 6/6 & C1 C2 C4 C5 C6 \\
+orphaned omp single; 2 batches of 3 std::threads; B used through A only & 6 & G: 0; C: 0-5; I: 0 & 6 & 0 & G: 1/6; C: 5/6; I: 0/6 & G: C5 C6; C: C1 C2 C4 C5 C6; I: C5 C6 \\
+orphaned omp single; 2 batches of 3 std::threads; B used through A and directly & 6 & G: 0; C: 0-5; I: 0-5 & 12 & 6 & G: 1/6; C: 5/6; I: 1/6 & G: C5 C6; C: C1 C2 C4 C5 C6; I: C2 C5 C6 \\
+adapter; OpenMP regions 4, 2, 4 after sequential use; B used through A only & 1 & 0 & G: 6; C: 4; I: 4 & 0 & 0/6 & none \\
+adapter; OpenMP regions 4, 2, 4 after sequential use; B used through A and directly & 1 & 0 & G: 16; C: 14; I: 14 & 0 & 0/6 & none \\
+adapter; 2 batches of 3 std::threads; B used through A only & 1 & 0 & 6 & 0 & 0/6 & none \\
+adapter; 2 batches of 3 std::threads; B used through A and directly & 1 & 0 & 12 & 0 & 0/6 & none \\
+\bottomrule
+\end{tabular}

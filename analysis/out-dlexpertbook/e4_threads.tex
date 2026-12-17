@@ -1,0 +1,14 @@
+\begin{tabular}{@{}llll@{}}
+\toprule
+library uses; program calls it from (same toolchain) & OS threads created & library's per-thread objects created & destroyed \\
+\midrule
+OpenMP region of 3; main thread only & 2 & 3 & GCC: 1; Clang: 3; icpx: 3 \\
+OpenMP region of 3; OpenMP region of 4 & 3 & 4 & GCC: 1; Clang: 4; icpx: 4 \\
+OpenMP region of 3; 3 std::threads & 9 & 9 & 9 \\
+OpenMP region of 3; tbb::parallel\_for & 31 & 24 & GCC: 1; Clang: 24; icpx: 24 \\
+tbb::parallel\_for; main thread only & GCC: 15; Clang: 14-15; icpx: 15 & 3-4 & 1 \\
+tbb::parallel\_for; OpenMP region of 4 & 18 & GCC: 15-17; Clang: 14-17; icpx: 15-16 & GCC: 1; Clang: 4; icpx: 4 \\
+tbb::parallel\_for; 3 std::threads & 18 & GCC: 11-12; Clang: 9-13; icpx: 10-13 & GCC: 11-12; Clang: 9-13; icpx: 10-13 \\
+tbb::parallel\_for; tbb::parallel\_for & 15 & 16 & 1 \\
+\bottomrule
+\end{tabular}

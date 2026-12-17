@@ -1,0 +1,13 @@
+strategy,scenarios meeting all criteria,only state left at the end (C6),"objects or effects lost (C5, C7)","incorrect (C1-C4, C8)","of these, hangs",criteria failed,scenarios that differ as a shared library,loaded with dlopen and unloaded,built by another toolchain (cells),external effect lost (C7; G),external effect lost (C7; C),external effect lost (C7; I)
+explicit init/fini (not idempotent),12/17,3,0,2,0,C1 C4 C6,0,0,not run,4/17,4/17,4/17
+explicit init/fini (idempotent),12/17,3,0,2,0,C1 C4 C6,0,0,not run,4/17,4/17,4/17
+init/fini with orphaned omp single,1/17,0,0,16,7,C1 C2 C3 C4 C5 C6,7,9,not run,10/17,10/17,10/17
+lazy __thread pointer + explicit cleanup,12/17,5,0,0,0,C6,0,12,not run,5/17,5/17,5/17
+thread_local + global ensure + reset,4/17,9,2,2,0,C1 C4 C5 C6,0,2,not run,0/17,0/17,0/17
+"lazy __thread pointer, never freed",0/17,4,13,0,0,C5 C6,0,1,not run,17/17,17/17,17/17
+lazy thread_local object,4/17,7,2,4,0,C1 C4 C5 C6,0,2,not run,13/17,6/17,6/17
+lazy + POSIX key destructor,0/17,13,2,2,0,C1 C5 C6,0,8,not run,17/17,17/17,17/17
+tbb::enumerable_thread_specific,15/17,0,0,2,0,C1 C3 C6,0,0,0/102,2/17,2/17,0/17
+library-owned + finalize,12/17,2,0,3,0,C1 C3 C4 C6,0,0,not run,3/17,2/17,2/17
+library-owned + finalize + generations,12/17,4,0,1,0,C1 C3 C4 C6,0,0,0/102,5/17,5/17,5/17
+adapter over explicit-state API,12/17,4,0,1,0,C1 C3 C4 C6,0,0,0/102,5/17,5/17,5/17

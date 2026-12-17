@@ -1,0 +1,15 @@
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & libgomp (gcc-15) & libomp (clang-22) & libiomp5 (icx-2026.2) \\
+\midrule
+threads reused by the next region of the same size & yes & yes & yes \\
+surplus threads terminated when a team shrinks & yes & no & no \\
+workers at process exit (regions 4,4,2,4,8): terminated during exit / left running & 0/7 & 7/0 & 7/0 \\
+threads of inner teams reused by the next outer region & no & yes & yes \\
+omp\_pause\_resource\_all(soft) terminates the workers & yes & no & no \\
+omp\_pause\_resource\_all(hard) terminates the workers & yes & yes & yes \\
+workers of an exited root thread reused by another root thread & no & yes & no \\
+workers created for exited root threads: kept until process exit / created & 0/6 & 2/2 & 6/6 \\
+untied tasks resumed on another OS thread (of 32) & 0 & 16-19 & 0 \\
+\bottomrule
+\end{tabular}

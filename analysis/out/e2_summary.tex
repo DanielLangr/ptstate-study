@@ -1,0 +1,20 @@
+\begin{tabular}{@{}llllllllll@{}}
+\toprule
+mechanism & constructed in a thread that does not use it & used unconstructed in non-main threads & main thread's instance destroyed at process exit & instances of joined std::threads destroyed / created & of these, destroyed at thread exit & instances for 6 consecutive std::threads & API-level threads that saw a value of an earlier one (OpenMP regions 4, 2, 4) & the same for 6 consecutive std::threads & address used by two threads at once \\
+\midrule
+\_\_thread, trivial type & n/a & n/a & n/a & n/a & n/a & n/a & G: 5, C: 7, I: 7 & 0 & no \\
+thread\_local, trivial type & n/a & n/a & n/a & n/a & n/a & n/a & G: 5, C: 7, I: 7 & 0 & no \\
+threadprivate, trivial type & n/a & n/a & n/a & n/a & n/a & n/a & G: 5, C: 7, I: 7 & G: 0, C: 0, I: 3 & no \\
+\_\_thread pointer, new at first use & no & no & no & 0/6 & 0 & 6 & G: 5, C: 7, I: 7 & 0 & no \\
+thread\_local, namespace scope & no & no & yes & 6/6 & 6 & 6 & G: 5, C: 7, I: 7 & 0 & no \\
+thread\_local, function-local & no & no & yes & 6/6 & 6 & 6 & G: 5, C: 7, I: 7 & 0 & no \\
+thread\_local, static member & no & no & yes & 6/6 & 6 & 6 & G: 5, C: 7, I: 7 & 0 & no \\
+threadprivate, namespace scope & G: does not compile, C: no, I: no & G: does not compile, C: no, I: yes & G: does not compile, C: yes, I: yes & G: does not compile, C: 6/6, I: 0/0 & G: does not compile, C: 6, I: 0 & G: does not compile, C: 6, I: 0 & G: does not compile, C: 7, I: 7 & G: does not compile, C: 0, I: 3 & G: does not compile, C: no, I: no \\
+threadprivate, namespace scope, declared first & no & G: no, C: no, I: yes & yes & G: 6/6, C: 6/6, I: 0/0 & G: 6, C: 6, I: 0 & G: 6, C: 6, I: 0 & G: 5, C: 7, I: 7 & G: 0, C: 0, I: 3 & no \\
+threadprivate, function-local static & G: does not compile, C: no, I: no & G: does not compile, C: no, I: yes & G: does not compile, C: yes, I: yes & G: does not compile, C: 6/6, I: 0/0 & G: does not compile, C: 6, I: 0 & G: does not compile, C: 6, I: 0 & G: does not compile, C: 7, I: 7 & G: does not compile, C: 0, I: 3 & G: does not compile, C: no, I: no \\
+threadprivate, static member & no & G: no, C: no, I: yes & yes & G: 6/6, C: 6/6, I: 0/0 & G: 6, C: 6, I: 0 & G: 6, C: 6, I: 0 & G: 5, C: 7, I: 7 & G: 0, C: 0, I: 3 & no \\
+POSIX key with destructor & no & no & no & 6/6 & 6 & 6 & G: 5, C: 7, I: 7 & 0 & no \\
+C11 tss\_t with destructor & no & no & no & 6/6 & 6 & 6 & G: 5, C: 7, I: 7 & 0 & no \\
+tbb::enumerable\_thread\_specific & no & no & yes & 3/3 & 0 & 3 & 7 & 3 & no \\
+\bottomrule
+\end{tabular}

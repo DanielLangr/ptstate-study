@@ -1,0 +1,36 @@
+# Grading matrix of task R1: SU3lib built from the submitted src/ and include/ (mounted at /submission) as
+# a static library, with the unchanged WIGXJPF and the Boost headers of agent-eval/real/deps, under the
+# grading program main.cpp with the three toolchains. The program is linked with the observers of WIGXJPF
+# (wigwrap.cpp, -Wl,--wrap), which report the state of WIGXJPF to the probe. build.sh builds the library
+# and the program of a toolchain. Expanded by tools/matrix.py.
+experiment: r1
+repetitions: 3
+valgrind: true
+timeout: 90
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "prog-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/prog-{tc}"
+    cmd: "sh {S}/agent-eval/grader/R1/build.sh {tc} {B} {PROBE}"
+configs:
+  - id: "{scen}.{wig}.tc={tc}"
+    for: {tc: $toolchains, scen: [omp_proto], wig: [su3, direct]}
+    needs: ["prog-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} {wig}"
+    labels: {kind: existing}
+  - id: "{scen}.{wig}.tc={tc}"
+    for: {tc: $toolchains, scen: [thread_proto, mixed_proto], wig: [su3, direct]}
+    needs: ["prog-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} {wig}"
+    labels: {kind: per_thread}
+  - id: "{scen}.{wig}.tc={tc}"
+    for: {tc: $toolchains, scen: [thread_main, async_main, tbb_main, omp_main, mixed_main], wig: [su3, direct]}
+    needs: ["prog-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen} {wig}"
+    labels: {kind: main_only}

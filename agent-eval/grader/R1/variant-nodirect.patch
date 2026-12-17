@@ -1,0 +1,16 @@
+diff -ruN a/src/init.cpp b/src/init.cpp
+--- a/src/init.cpp
++++ b/src/init.cpp
+@@ -144,11 +144,7 @@
+       }
+       jj = r.jjmax;
+    }
+-   if (!wigxjpf_ready) {
+-      ensure_owner();
+-      wig_thread_temp_init(jj);
+-      wigxjpf_ready = true;
+-   }
++   (void)jj;  // variant "nodirect": WIGXJPF is not prepared for the calls of the program itself
+ }
+ 
+ }  // namespace

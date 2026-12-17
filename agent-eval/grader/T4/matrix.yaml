@@ -1,0 +1,37 @@
+# Grading matrix of task T4: the submitted alib (mounted at /submission, with the original blib) under the
+# program of E6 (programs/e6/main.cpp) with the three toolchains. All parts are shared libraries built with
+# one toolchain, as in E6. Expanded by tools/matrix.py.
+experiment: t4
+repetitions: 5
+valgrind: true
+timeout: 15
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "b-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "lib/libb-{tc}.so"
+    cmd: "$CXX -std=c++20 -O2 -g -fPIC -shared /submission/blib/b.cpp -o {out} {PROBE}"
+  - name: "a-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    stage: 2
+    out: "lib/liba-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS /submission/alib/a.cpp {B}/lib/libb-{tc}.so
+      -Wl,-rpath,{B}/lib -o {out} {PROBE}
+  - name: "prog-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    stage: 3
+    out: "bin/prog-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e6/main.cpp {B}/lib/liba-{tc}.so
+      {B}/lib/libb-{tc}.so -Wl,-rpath,{B}/lib -o {out} {PROBE}
+configs:
+  - id: "{src}.{b_use}.tc={tc}"
+    for: {tc: $toolchains, src: [omp, std_thread], b_use: [a_only, direct]}
+    needs: ["prog-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {src} $([ {b_use} = direct ] && echo direct)"

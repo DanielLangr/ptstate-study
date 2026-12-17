@@ -1,0 +1,86 @@
+# E9: cost of accessing per-thread state (RQ8). The accessor of bench/acc.cpp (one per build) is compiled
+# into the executable, into a shared library with the default (global-dynamic), initial-exec, or
+# TLS-descriptor model, or into a library loaded by dlopen; bench/bench.cpp measures it in 1 and 8
+# OpenMP threads (stdout, CSV). Threads are bound to cores (OMP_PROC_BIND=close, OMP_PLACES=cores).
+# The global variable, which is not per-thread state, is measured in 1 thread only.
+# Each configuration runs in 20 processes with 3 measured repetitions each: the time of such a short loop
+# depends on the memory layout of the process, which bench.cpp randomizes in every process (see there),
+# and the analysis takes the median over the processes. Results from a machine that is not in its
+# benchmark mode are preliminary.
+experiment: e9
+repetitions: 20
+valgrind: false
+timeout: 600
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+  accessors: [arg, global, gnu_thread, tl_trivial, tl_dyn, tl_fn, tl_ptr, owned, pkey, tp, tp_class, ets]
+  per_thread: [arg, gnu_thread, tl_trivial, tl_dyn, tl_fn, tl_ptr, owned, pkey, tp, tp_class, ets]
+artifacts:
+  - name: "lib-{acc}-{ctx}-{tc}"
+    for: {tc: $toolchains, acc: $accessors, ctx: [shared, shared_ie, shared_gnu2]}
+    toolchain: "{tc}"
+    out: "lib/{acc}-{ctx}-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -fPIC -shared $OPENMP_FLAGS -DPTS_ACC_{acc}
+      $(case {ctx} in shared_ie) echo -ftls-model=initial-exec;; shared_gnu2) echo -mtls-dialect=gnu2;; esac)
+      {S}/bench/acc.cpp -o {out} -ltbb
+  - name: "exe-{acc}-{tc}"
+    for: {tc: $toolchains, acc: $accessors}
+    toolchain: "{tc}"
+    out: "bin/exe-{acc}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 $OPENMP_FLAGS -DPTS_ACC_{acc} {S}/bench/bench.cpp {S}/bench/acc.cpp -o {out} -ltbb
+  - name: "linked-{acc}-{ctx}-{tc}"
+    for: {tc: $toolchains, acc: $accessors, ctx: [shared, shared_ie, shared_gnu2]}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/{acc}-{ctx}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 $OPENMP_FLAGS {S}/bench/bench.cpp {B}/lib/{acc}-{ctx}-{tc}.so -Wl,-rpath,{B}/lib
+      -o {out} -ltbb
+  - name: "dlopen-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/dlopen-{tc}"
+    cmd: "$CXX -std=c++20 -O2 $OPENMP_FLAGS -DCTX_DLOPEN {S}/bench/bench.cpp -o {out} -ldl -ltbb"
+configs:
+  - id: "{acc}.exe.t={t}.tc={tc}"
+    for: {tc: $toolchains, acc: $accessors, t: [1]}
+    needs: ["exe-{acc}-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_PROC_BIND: close, OMP_PLACES: cores, BENCH_REPETITIONS: 3}
+    run: "{A0} {t}"
+    labels: {ctx: exe}
+  - id: "{acc}.exe.t={t}.tc={tc}"
+    for: {tc: $toolchains, acc: $per_thread, t: [8]}
+    needs: ["exe-{acc}-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_PROC_BIND: close, OMP_PLACES: cores, BENCH_REPETITIONS: 3}
+    run: "{A0} {t}"
+    labels: {ctx: exe}
+  - id: "{acc}.{ctx}.t={t}.tc={tc}"
+    for: {tc: $toolchains, acc: $accessors, ctx: [shared, shared_ie, shared_gnu2], t: [1]}
+    needs: ["linked-{acc}-{ctx}-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_PROC_BIND: close, OMP_PLACES: cores, BENCH_REPETITIONS: 3}
+    run: "{A0} {t}"
+  - id: "{acc}.{ctx}.t={t}.tc={tc}"
+    for: {tc: $toolchains, acc: $per_thread, ctx: [shared, shared_ie, shared_gnu2], t: [8]}
+    needs: ["linked-{acc}-{ctx}-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_PROC_BIND: close, OMP_PLACES: cores, BENCH_REPETITIONS: 3}
+    run: "{A0} {t}"
+  - id: "{acc}.dlopen.t={t}.tc={tc}"
+    for: {tc: $toolchains, acc: $accessors, t: [1]}
+    needs: ["dlopen-{tc}", "lib-{acc}-shared-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_PROC_BIND: close, OMP_PLACES: cores, BENCH_REPETITIONS: 3}
+    run: "{A0} {t} {A1}"
+    labels: {ctx: dlopen}
+  - id: "{acc}.dlopen.t={t}.tc={tc}"
+    for: {tc: $toolchains, acc: $per_thread, t: [8]}
+    needs: ["dlopen-{tc}", "lib-{acc}-shared-{tc}"]
+    toolchains: ["{tc}"]
+    env: {OMP_PROC_BIND: close, OMP_PLACES: cores, BENCH_REPETITIONS: 3}
+    run: "{A0} {t} {A1}"
+    labels: {ctx: dlopen}

@@ -1,0 +1,357 @@
+config,case,tc,mech,form,src,vis,size,when,surplus,type,opt,order,status,created_main,destroyed_main,created_workers,destroyed_workers,uninit_uses,worker_threads_using,signals,crashed_runs,dlopen_ok,dlclose_ok,still_mapped,calls_threadprivate,calls_thread_local,C1,C3,C5,C6,stable,vg_error_kinds,outcome
+e3.tl_class_ns.header.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,header,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tl_class_ns.header.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,header,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.static.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,static,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tl_class_ns.static.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,static,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,shared,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tl_class_ns.shared.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,shared,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_ie.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,shared_ie,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tl_class_ns.shared_ie.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,shared_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_gnu2.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,shared_gnu2,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tl_class_ns.shared_gnu2.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,shared_gnu2,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.gnu_ptr.header.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,header,omp,,,,,,,,done,1,0,5,0,0,5,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.gnu_ptr.header.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,header,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.static.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,static,omp,,,,,,,,done,1,0,5,0,0,5,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.gnu_ptr.static.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,static,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,shared,omp,,,,,,,,done,1,0,5,0,0,5,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.gnu_ptr.shared.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,shared,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_ie.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,shared_ie,omp,,,,,,,,done,1,0,5,0,0,5,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.gnu_ptr.shared_ie.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,shared_ie,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_gnu2.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,shared_gnu2,omp,,,,,,,,done,1,0,5,0,0,5,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.gnu_ptr.shared_gnu2.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,shared_gnu2,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.pkey.header.omp.tc=gcc-15,forms,gcc-15,pkey,header,omp,,,,,,,,done,1,0,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.pkey.header.std_thread.tc=gcc-15,forms,gcc-15,pkey,header,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.static.omp.tc=gcc-15,forms,gcc-15,pkey,static,omp,,,,,,,,done,1,0,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.pkey.static.std_thread.tc=gcc-15,forms,gcc-15,pkey,static,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared.omp.tc=gcc-15,forms,gcc-15,pkey,shared,omp,,,,,,,,done,1,0,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.pkey.shared.std_thread.tc=gcc-15,forms,gcc-15,pkey,shared,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_ie.omp.tc=gcc-15,forms,gcc-15,pkey,shared_ie,omp,,,,,,,,done,1,0,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.pkey.shared_ie.std_thread.tc=gcc-15,forms,gcc-15,pkey,shared_ie,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_gnu2.omp.tc=gcc-15,forms,gcc-15,pkey,shared_gnu2,omp,,,,,,,,done,1,0,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.pkey.shared_gnu2.std_thread.tc=gcc-15,forms,gcc-15,pkey,shared_gnu2,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.tp_class_member.header.omp.tc=gcc-15,forms,gcc-15,tp_class_member,header,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tp_class_member.header.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,header,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.static.omp.tc=gcc-15,forms,gcc-15,tp_class_member,static,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tp_class_member.static.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,static,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared.omp.tc=gcc-15,forms,gcc-15,tp_class_member,shared,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tp_class_member.shared.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,shared,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared_ie.omp.tc=gcc-15,forms,gcc-15,tp_class_member,shared_ie,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tp_class_member.shared_ie.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,shared_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared_gnu2.omp.tc=gcc-15,forms,gcc-15,tp_class_member,shared_gnu2,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tp_class_member.shared_gnu2.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,shared_gnu2,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.header.omp.tc=clang-22,forms,clang-22,tl_class_ns,header,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.header.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,header,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.static.omp.tc=clang-22,forms,clang-22,tl_class_ns,static,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.static.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,static,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared.omp.tc=clang-22,forms,clang-22,tl_class_ns,shared,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,shared,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_ie.omp.tc=clang-22,forms,clang-22,tl_class_ns,shared_ie,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_ie.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,shared_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_gnu2.omp.tc=clang-22,forms,clang-22,tl_class_ns,shared_gnu2,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_gnu2.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,shared_gnu2,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.gnu_ptr.header.omp.tc=clang-22,forms,clang-22,gnu_ptr,header,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.header.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,header,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.static.omp.tc=clang-22,forms,clang-22,gnu_ptr,static,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.static.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,static,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared.omp.tc=clang-22,forms,clang-22,gnu_ptr,shared,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,shared,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_ie.omp.tc=clang-22,forms,clang-22,gnu_ptr,shared_ie,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_ie.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,shared_ie,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_gnu2.omp.tc=clang-22,forms,clang-22,gnu_ptr,shared_gnu2,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_gnu2.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,shared_gnu2,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.pkey.header.omp.tc=clang-22,forms,clang-22,pkey,header,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.header.std_thread.tc=clang-22,forms,clang-22,pkey,header,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.static.omp.tc=clang-22,forms,clang-22,pkey,static,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.static.std_thread.tc=clang-22,forms,clang-22,pkey,static,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared.omp.tc=clang-22,forms,clang-22,pkey,shared,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared.std_thread.tc=clang-22,forms,clang-22,pkey,shared,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_ie.omp.tc=clang-22,forms,clang-22,pkey,shared_ie,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_ie.std_thread.tc=clang-22,forms,clang-22,pkey,shared_ie,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_gnu2.omp.tc=clang-22,forms,clang-22,pkey,shared_gnu2,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_gnu2.std_thread.tc=clang-22,forms,clang-22,pkey,shared_gnu2,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.tp_class_member.header.omp.tc=clang-22,forms,clang-22,tp_class_member,header,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.header.std_thread.tc=clang-22,forms,clang-22,tp_class_member,header,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.static.omp.tc=clang-22,forms,clang-22,tp_class_member,static,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.static.std_thread.tc=clang-22,forms,clang-22,tp_class_member,static,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared.omp.tc=clang-22,forms,clang-22,tp_class_member,shared,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared.std_thread.tc=clang-22,forms,clang-22,tp_class_member,shared,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared_ie.omp.tc=clang-22,forms,clang-22,tp_class_member,shared_ie,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared_ie.std_thread.tc=clang-22,forms,clang-22,tp_class_member,shared_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared_gnu2.omp.tc=clang-22,forms,clang-22,tp_class_member,shared_gnu2,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.shared_gnu2.std_thread.tc=clang-22,forms,clang-22,tp_class_member,shared_gnu2,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.header.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,header,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.header.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,header,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.static.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,static,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.static.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,static,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,shared,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,shared,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_ie.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,shared_ie,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_ie.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,shared_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_gnu2.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,shared_gnu2,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.shared_gnu2.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,shared_gnu2,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.gnu_ptr.header.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,header,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.header.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,header,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.static.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,static,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.static.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,static,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,shared,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,shared,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_ie.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,shared_ie,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_ie.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,shared_ie,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_gnu2.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,shared_gnu2,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.shared_gnu2.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,shared_gnu2,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.pkey.header.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,header,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.header.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,header,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.static.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,static,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.static.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,static,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,shared,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,shared,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_ie.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,shared_ie,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_ie.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,shared_ie,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_gnu2.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,shared_gnu2,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.shared_gnu2.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,shared_gnu2,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.tp_class_member.header.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,header,omp,,,,,,,,done,1,1,0,0,7,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.header.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,header,std_thread,,,,,,,,done,1,1,0,0,3,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.static.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,static,omp,,,,,,,,done,1,1,0,0,7,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.static.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,static,std_thread,,,,,,,,done,1,1,0,0,3,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.shared.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,shared,omp,,,,,,,,done,1,1,0,0,7,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.shared.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,shared,std_thread,,,,,,,,done,1,1,0,0,3,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.shared_ie.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,shared_ie,omp,,,,,,,,done,1,1,0,0,7,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.shared_ie.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,shared_ie,std_thread,,,,,,,,done,1,1,0,0,3,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.shared_gnu2.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,shared_gnu2,omp,,,,,,,,done,1,1,0,0,7,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.shared_gnu2.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,shared_gnu2,std_thread,,,,,,,,done,1,1,0,0,3,3,,0/5,,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tl_class_ns.dlopen_early.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,dlopen_early,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tl_class_ns.dlopen_early.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,dlopen_early,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,dlopen_late,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tl_class_ns.dlopen_late.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,dlopen_late,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlclose.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,dlclose,omp,,,,,,,,done,1,1,3,2,0,5,,0/5,1,1,1,0,0,pass,pass,pass,fail,1.0,,2/3
+e3.tl_class_ns.dlclose.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,dlclose,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late_ie.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,dlopen_late_ie,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tl_class_ns.dlopen_late_ie.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,dlopen_late_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.gnu_ptr.dlopen_early.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,dlopen_early,omp,,,,,,,,done,1,0,5,0,0,5,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.gnu_ptr.dlopen_early.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,dlopen_early,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,dlopen_late,omp,,,,,,,,done,1,0,5,0,0,5,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.gnu_ptr.dlopen_late.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,dlopen_late,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlclose.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,dlclose,omp,,,,,,,,done,1,0,3,0,0,5,,0/5,1,1,1,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlclose.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,dlclose,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,1,1,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late_ie.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,dlopen_late_ie,omp,,,,,,,,done,1,0,5,0,0,5,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.gnu_ptr.dlopen_late_ie.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,dlopen_late_ie,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.pkey.dlopen_early.omp.tc=gcc-15,forms,gcc-15,pkey,dlopen_early,omp,,,,,,,,done,1,0,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.pkey.dlopen_early.std_thread.tc=gcc-15,forms,gcc-15,pkey,dlopen_early,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_late.omp.tc=gcc-15,forms,gcc-15,pkey,dlopen_late,omp,,,,,,,,done,1,0,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.pkey.dlopen_late.std_thread.tc=gcc-15,forms,gcc-15,pkey,dlopen_late,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlclose.omp.tc=gcc-15,forms,gcc-15,pkey,dlclose,omp,,,,,,,,done,1,0,3,2,0,5,,0/5,1,1,1,0,0,pass,pass,pass,fail,1.0,,2/3
+e3.pkey.dlclose.std_thread.tc=gcc-15,forms,gcc-15,pkey,dlclose,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_late_ie.omp.tc=gcc-15,forms,gcc-15,pkey,dlopen_late_ie,omp,,,,,,,,done,1,0,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.pkey.dlopen_late_ie.std_thread.tc=gcc-15,forms,gcc-15,pkey,dlopen_late_ie,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.tp_class_member.dlopen_early.omp.tc=gcc-15,forms,gcc-15,tp_class_member,dlopen_early,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tp_class_member.dlopen_early.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,dlopen_early,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlopen_late.omp.tc=gcc-15,forms,gcc-15,tp_class_member,dlopen_late,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tp_class_member.dlopen_late.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,dlopen_late,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlclose.omp.tc=gcc-15,forms,gcc-15,tp_class_member,dlclose,omp,,,,,,,,done,1,1,3,2,0,5,,0/5,1,1,1,0,0,pass,pass,pass,fail,1.0,,2/3
+e3.tp_class_member.dlclose.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,dlclose,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlopen_late_ie.omp.tc=gcc-15,forms,gcc-15,tp_class_member,dlopen_late_ie,omp,,,,,,,,done,1,1,5,2,0,5,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.tp_class_member.dlopen_late_ie.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,dlopen_late_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_early.omp.tc=clang-22,forms,clang-22,tl_class_ns,dlopen_early,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_early.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,dlopen_early,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late.omp.tc=clang-22,forms,clang-22,tl_class_ns,dlopen_late,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,dlopen_late,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlclose.omp.tc=clang-22,forms,clang-22,tl_class_ns,dlclose,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlclose.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,dlclose,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late_ie.omp.tc=clang-22,forms,clang-22,tl_class_ns,dlopen_late_ie,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late_ie.std_thread.tc=clang-22,forms,clang-22,tl_class_ns,dlopen_late_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.gnu_ptr.dlopen_early.omp.tc=clang-22,forms,clang-22,gnu_ptr,dlopen_early,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_early.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,dlopen_early,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late.omp.tc=clang-22,forms,clang-22,gnu_ptr,dlopen_late,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,dlopen_late,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlclose.omp.tc=clang-22,forms,clang-22,gnu_ptr,dlclose,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,1,1,0,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlclose.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,dlclose,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,1,0,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late_ie.omp.tc=clang-22,forms,clang-22,gnu_ptr,dlopen_late_ie,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late_ie.std_thread.tc=clang-22,forms,clang-22,gnu_ptr,dlopen_late_ie,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.pkey.dlopen_early.omp.tc=clang-22,forms,clang-22,pkey,dlopen_early,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_early.std_thread.tc=clang-22,forms,clang-22,pkey,dlopen_early,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_late.omp.tc=clang-22,forms,clang-22,pkey,dlopen_late,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_late.std_thread.tc=clang-22,forms,clang-22,pkey,dlopen_late,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlclose.omp.tc=clang-22,forms,clang-22,pkey,dlclose,omp,,,,,,,,done,1,0,3,0,0,3,SIGSEGV,5/5,1,1,0,0,0,pass,fail,fail,fail,1.0,InvalidJump:1,crash (SIGSEGV)
+e3.pkey.dlclose.std_thread.tc=clang-22,forms,clang-22,pkey,dlclose,std_thread,,,,,,,,done,1,0,3,0,0,3,SIGSEGV,5/5,1,1,0,0,0,pass,fail,fail,fail,1.0,InvalidJump:1,crash (SIGSEGV)
+e3.pkey.dlopen_late_ie.omp.tc=clang-22,forms,clang-22,pkey,dlopen_late_ie,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_late_ie.std_thread.tc=clang-22,forms,clang-22,pkey,dlopen_late_ie,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.tp_class_member.dlopen_early.omp.tc=clang-22,forms,clang-22,tp_class_member,dlopen_early,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlopen_early.std_thread.tc=clang-22,forms,clang-22,tp_class_member,dlopen_early,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlopen_late.omp.tc=clang-22,forms,clang-22,tp_class_member,dlopen_late,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlopen_late.std_thread.tc=clang-22,forms,clang-22,tp_class_member,dlopen_late,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlclose.omp.tc=clang-22,forms,clang-22,tp_class_member,dlclose,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlclose.std_thread.tc=clang-22,forms,clang-22,tp_class_member,dlclose,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlopen_late_ie.omp.tc=clang-22,forms,clang-22,tp_class_member,dlopen_late_ie,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tp_class_member.dlopen_late_ie.std_thread.tc=clang-22,forms,clang-22,tp_class_member,dlopen_late_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_early.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,dlopen_early,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_early.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,dlopen_early,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,dlopen_late,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,dlopen_late,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlclose.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,dlclose,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlclose.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,dlclose,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late_ie.omp.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,dlopen_late_ie,omp,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.tl_class_ns.dlopen_late_ie.std_thread.tc=icx-2026.2,forms,icx-2026.2,tl_class_ns,dlopen_late_ie,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.gnu_ptr.dlopen_early.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,dlopen_early,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_early.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,dlopen_early,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,dlopen_late,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,dlopen_late,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlclose.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,dlclose,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,1,1,0,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlclose.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,dlclose,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,1,0,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late_ie.omp.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,dlopen_late_ie,omp,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlopen_late_ie.std_thread.tc=icx-2026.2,forms,icx-2026.2,gnu_ptr,dlopen_late_ie,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.pkey.dlopen_early.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,dlopen_early,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_early.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,dlopen_early,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_late.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,dlopen_late,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_late.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,dlopen_late,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlclose.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,dlclose,omp,,,,,,,,done,1,0,3,0,0,3,SIGSEGV,5/5,1,1,0,0,0,pass,fail,fail,fail,1.0,InvalidJump:1,crash (SIGSEGV)
+e3.pkey.dlclose.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,dlclose,std_thread,,,,,,,,done,1,0,3,0,0,3,SIGSEGV,5/5,1,1,0,0,0,pass,fail,fail,fail,1.0,InvalidJump:1,crash (SIGSEGV)
+e3.pkey.dlopen_late_ie.omp.tc=icx-2026.2,forms,icx-2026.2,pkey,dlopen_late_ie,omp,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.pkey.dlopen_late_ie.std_thread.tc=icx-2026.2,forms,icx-2026.2,pkey,dlopen_late_ie,std_thread,,,,,,,,done,1,0,3,3,0,3,,0/5,1,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.tp_class_member.dlopen_early.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,dlopen_early,omp,,,,,,,,done,1,1,0,0,7,3,,0/5,1,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.dlopen_early.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,dlopen_early,std_thread,,,,,,,,done,1,1,0,0,3,3,,0/5,1,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.dlopen_late.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,dlopen_late,omp,,,,,,,,done,1,1,0,0,7,3,,0/5,1,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.dlopen_late.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,dlopen_late,std_thread,,,,,,,,done,1,1,0,0,3,3,,0/5,1,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.dlclose.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,dlclose,omp,,,,,,,,done,1,1,0,0,3,3,SIGSEGV,5/5,1,1,0,0,0,fail,fail,pass,pass,1.0,InvalidRead:1,crash (SIGSEGV)
+e3.tp_class_member.dlclose.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,dlclose,std_thread,,,,,,,,done,1,1,0,0,3,3,SIGSEGV,5/5,1,1,0,0,0,fail,fail,pass,pass,1.0,InvalidRead:1,crash (SIGSEGV)
+e3.tp_class_member.dlopen_late_ie.omp.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,dlopen_late_ie,omp,,,,,,,,done,1,1,0,0,7,3,,0/5,1,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tp_class_member.dlopen_late_ie.std_thread.tc=icx-2026.2,forms,icx-2026.2,tp_class_member,dlopen_late_ie,std_thread,,,,,,,,done,1,1,0,0,3,3,,0/5,1,,,0,0,fail,pass,pass,pass,1.0,,0/0!
+e3.tl_class_ns.dlclose_nounique.omp.tc=gcc-15,forms,gcc-15,tl_class_ns,dlclose_nounique,omp,,,,,,,,done,1,1,3,2,0,5,,0/5,1,1,1,0,0,pass,pass,pass,fail,1.0,,2/3
+e3.tl_class_ns.dlclose_nounique.std_thread.tc=gcc-15,forms,gcc-15,tl_class_ns,dlclose_nounique,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.gnu_ptr.dlclose_nounique.omp.tc=gcc-15,forms,gcc-15,gnu_ptr,dlclose_nounique,omp,,,,,,,,done,1,0,3,0,0,5,,0/5,1,1,0,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.gnu_ptr.dlclose_nounique.std_thread.tc=gcc-15,forms,gcc-15,gnu_ptr,dlclose_nounique,std_thread,,,,,,,,done,1,0,3,0,0,3,,0/5,1,1,0,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.pkey.dlclose_nounique.omp.tc=gcc-15,forms,gcc-15,pkey,dlclose_nounique,omp,,,,,,,,done,1,0,3,0,0,3-5,SIGSEGV,5/5,1,1,0,0,0,pass,fail,fail,fail,0.0,InvalidJump:1,crash (SIGSEGV)
+e3.pkey.dlclose_nounique.std_thread.tc=gcc-15,forms,gcc-15,pkey,dlclose_nounique,std_thread,,,,,,,,done,1,0,3,0,0,3,SIGSEGV,5/5,1,1,0,0,0,pass,fail,fail,fail,1.0,InvalidJump:1,crash (SIGSEGV)
+e3.tp_class_member.dlclose_nounique.omp.tc=gcc-15,forms,gcc-15,tp_class_member,dlclose_nounique,omp,,,,,,,,done,1,1,3,2,0,5,,0/5,1,1,1,0,0,pass,pass,pass,fail,1.0,,2/3
+e3.tp_class_member.dlclose_nounique.std_thread.tc=gcc-15,forms,gcc-15,tp_class_member,dlclose_nounique,std_thread,,,,,,,,done,1,1,3,3,0,3,,0/5,1,1,1,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.dup.tl_class_ns.default.omp.tc=gcc-15,dup,gcc-15,tl_class_ns,dup_default,omp,default,,,,,,,done,1,1,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.dup.tl_class_ns.default.std_thread.tc=gcc-15,dup,gcc-15,tl_class_ns,dup_default,std_thread,default,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.dup.tl_class_ns.hidden.omp.tc=gcc-15,dup,gcc-15,tl_class_ns,dup_hidden,omp,hidden,,,,,,,done,2,2,10,4,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,4/10
+e3.dup.tl_class_ns.hidden.std_thread.tc=gcc-15,dup,gcc-15,tl_class_ns,dup_hidden,std_thread,hidden,,,,,,,done,2,2,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,6/6
+e3.dup.gnu_ptr.default.omp.tc=gcc-15,dup,gcc-15,gnu_ptr,dup_default,omp,default,,,,,,,done,1,0,5,0,0,5,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/5
+e3.dup.gnu_ptr.default.std_thread.tc=gcc-15,dup,gcc-15,gnu_ptr,dup_default,std_thread,default,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.dup.gnu_ptr.hidden.omp.tc=gcc-15,dup,gcc-15,gnu_ptr,dup_hidden,omp,hidden,,,,,,,done,2,0,10,0,0,5,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/10
+e3.dup.gnu_ptr.hidden.std_thread.tc=gcc-15,dup,gcc-15,gnu_ptr,dup_hidden,std_thread,hidden,,,,,,,done,2,0,6,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/6
+e3.dup.pkey.default.omp.tc=gcc-15,dup,gcc-15,pkey,dup_default,omp,default,,,,,,,done,1,0,5,2,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,2/5
+e3.dup.pkey.default.std_thread.tc=gcc-15,dup,gcc-15,pkey,dup_default,std_thread,default,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.dup.pkey.hidden.omp.tc=gcc-15,dup,gcc-15,pkey,dup_hidden,omp,hidden,,,,,,,done,2,0,10,4,0,5,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,4/10
+e3.dup.pkey.hidden.std_thread.tc=gcc-15,dup,gcc-15,pkey,dup_hidden,std_thread,hidden,,,,,,,done,2,0,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,6/6
+e3.dup.tl_class_ns.default.omp.tc=clang-22,dup,clang-22,tl_class_ns,dup_default,omp,default,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.dup.tl_class_ns.default.std_thread.tc=clang-22,dup,clang-22,tl_class_ns,dup_default,std_thread,default,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.dup.tl_class_ns.hidden.omp.tc=clang-22,dup,clang-22,tl_class_ns,dup_hidden,omp,hidden,,,,,,,done,2,2,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,6/6
+e3.dup.tl_class_ns.hidden.std_thread.tc=clang-22,dup,clang-22,tl_class_ns,dup_hidden,std_thread,hidden,,,,,,,done,2,2,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,6/6
+e3.dup.gnu_ptr.default.omp.tc=clang-22,dup,clang-22,gnu_ptr,dup_default,omp,default,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.dup.gnu_ptr.default.std_thread.tc=clang-22,dup,clang-22,gnu_ptr,dup_default,std_thread,default,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.dup.gnu_ptr.hidden.omp.tc=clang-22,dup,clang-22,gnu_ptr,dup_hidden,omp,hidden,,,,,,,done,2,0,6,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/6
+e3.dup.gnu_ptr.hidden.std_thread.tc=clang-22,dup,clang-22,gnu_ptr,dup_hidden,std_thread,hidden,,,,,,,done,2,0,6,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/6
+e3.dup.pkey.default.omp.tc=clang-22,dup,clang-22,pkey,dup_default,omp,default,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.dup.pkey.default.std_thread.tc=clang-22,dup,clang-22,pkey,dup_default,std_thread,default,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.dup.pkey.hidden.omp.tc=clang-22,dup,clang-22,pkey,dup_hidden,omp,hidden,,,,,,,done,2,0,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,6/6
+e3.dup.pkey.hidden.std_thread.tc=clang-22,dup,clang-22,pkey,dup_hidden,std_thread,hidden,,,,,,,done,2,0,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,6/6
+e3.dup.tl_class_ns.default.omp.tc=icx-2026.2,dup,icx-2026.2,tl_class_ns,dup_default,omp,default,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.dup.tl_class_ns.default.std_thread.tc=icx-2026.2,dup,icx-2026.2,tl_class_ns,dup_default,std_thread,default,,,,,,,done,1,1,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,3/3
+e3.dup.tl_class_ns.hidden.omp.tc=icx-2026.2,dup,icx-2026.2,tl_class_ns,dup_hidden,omp,hidden,,,,,,,done,2,2,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,6/6
+e3.dup.tl_class_ns.hidden.std_thread.tc=icx-2026.2,dup,icx-2026.2,tl_class_ns,dup_hidden,std_thread,hidden,,,,,,,done,2,2,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,pass,1.0,,6/6
+e3.dup.gnu_ptr.default.omp.tc=icx-2026.2,dup,icx-2026.2,gnu_ptr,dup_default,omp,default,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.dup.gnu_ptr.default.std_thread.tc=icx-2026.2,dup,icx-2026.2,gnu_ptr,dup_default,std_thread,default,,,,,,,done,1,0,3,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/3
+e3.dup.gnu_ptr.hidden.omp.tc=icx-2026.2,dup,icx-2026.2,gnu_ptr,dup_hidden,omp,hidden,,,,,,,done,2,0,6,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/6
+e3.dup.gnu_ptr.hidden.std_thread.tc=icx-2026.2,dup,icx-2026.2,gnu_ptr,dup_hidden,std_thread,hidden,,,,,,,done,2,0,6,0,0,3,,0/5,,,,0,0,pass,pass,fail,fail,1.0,,0/6
+e3.dup.pkey.default.omp.tc=icx-2026.2,dup,icx-2026.2,pkey,dup_default,omp,default,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.dup.pkey.default.std_thread.tc=icx-2026.2,dup,icx-2026.2,pkey,dup_default,std_thread,default,,,,,,,done,1,0,3,3,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,3/3
+e3.dup.pkey.hidden.omp.tc=icx-2026.2,dup,icx-2026.2,pkey,dup_hidden,omp,hidden,,,,,,,done,2,0,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,6/6
+e3.dup.pkey.hidden.std_thread.tc=icx-2026.2,dup,icx-2026.2,pkey,dup_hidden,std_thread,hidden,,,,,,,done,2,0,6,6,0,3,,0/5,,,,0,0,pass,pass,pass,fail,1.0,,6/6
+e3.big_tls.256.early.omp.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_256,omp,,256,early,512,,,,done,0,0,0,0,0,5,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.omp.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_256,omp,,256,early,2097152,,,,done,0,0,0,0,0,5,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.std_thread.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_256,std_thread,,256,early,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.std_thread.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_256,std_thread,,256,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.omp.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_256,omp,,256,late,512,,,,done,0,0,0,0,0,5,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.omp.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_256,omp,,256,late,2097152,,,,done,0,0,0,0,0,5,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.std_thread.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_256,std_thread,,256,late,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.std_thread.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_256,std_thread,,256,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.early.omp.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_4096,omp,,4096,early,512,,,,done,0,0,0,0,0,5,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.early.omp.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_4096,omp,,4096,early,2097152,,,,done,0,0,0,0,0,5,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.early.std_thread.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_4096,std_thread,,4096,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.early.std_thread.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_4096,std_thread,,4096,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.late.omp.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_4096,omp,,4096,late,512,,,,done,0,0,0,0,0,5,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.late.omp.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_4096,omp,,4096,late,2097152,,,,done,0,0,0,0,0,5,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.late.std_thread.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_4096,std_thread,,4096,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.late.std_thread.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_4096,std_thread,,4096,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.early.omp.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_1048576,omp,,1048576,early,512,,,,done,0,0,0,0,0,5,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.early.omp.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_1048576,omp,,1048576,early,2097152,,,,done,0,0,0,0,0,5,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.early.std_thread.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_1048576,std_thread,,1048576,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.early.std_thread.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_early_ie_1048576,std_thread,,1048576,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.late.omp.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_1048576,omp,,1048576,late,512,,,,done,0,0,0,0,0,5,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.late.omp.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_1048576,omp,,1048576,late,2097152,,,,done,0,0,0,0,0,5,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.late.std_thread.surplus=512.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_1048576,std_thread,,1048576,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.late.std_thread.surplus=2097152.tc=gcc-15,big_tls,gcc-15,,dlopen_late_ie_1048576,std_thread,,1048576,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.omp.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_256,omp,,256,early,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.omp.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_256,omp,,256,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.std_thread.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_256,std_thread,,256,early,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.std_thread.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_256,std_thread,,256,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.omp.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_256,omp,,256,late,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.omp.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_256,omp,,256,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.std_thread.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_256,std_thread,,256,late,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.std_thread.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_256,std_thread,,256,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.early.omp.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_4096,omp,,4096,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.early.omp.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_4096,omp,,4096,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.early.std_thread.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_4096,std_thread,,4096,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.early.std_thread.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_4096,std_thread,,4096,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.late.omp.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_4096,omp,,4096,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.late.omp.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_4096,omp,,4096,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.late.std_thread.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_4096,std_thread,,4096,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.late.std_thread.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_4096,std_thread,,4096,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.early.omp.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_1048576,omp,,1048576,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.early.omp.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_1048576,omp,,1048576,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.early.std_thread.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_1048576,std_thread,,1048576,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.early.std_thread.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_early_ie_1048576,std_thread,,1048576,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.late.omp.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_1048576,omp,,1048576,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.late.omp.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_1048576,omp,,1048576,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.late.std_thread.surplus=512.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_1048576,std_thread,,1048576,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.late.std_thread.surplus=2097152.tc=clang-22,big_tls,clang-22,,dlopen_late_ie_1048576,std_thread,,1048576,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.omp.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_256,omp,,256,early,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.omp.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_256,omp,,256,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.std_thread.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_256,std_thread,,256,early,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.early.std_thread.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_256,std_thread,,256,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.omp.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_256,omp,,256,late,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.omp.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_256,omp,,256,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.std_thread.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_256,std_thread,,256,late,512,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.256.late.std_thread.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_256,std_thread,,256,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.early.omp.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_4096,omp,,4096,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.early.omp.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_4096,omp,,4096,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.early.std_thread.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_4096,std_thread,,4096,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.early.std_thread.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_4096,std_thread,,4096,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.late.omp.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_4096,omp,,4096,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.late.omp.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_4096,omp,,4096,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.4096.late.std_thread.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_4096,std_thread,,4096,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.4096.late.std_thread.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_4096,std_thread,,4096,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.early.omp.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_1048576,omp,,1048576,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.early.omp.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_1048576,omp,,1048576,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.early.std_thread.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_1048576,std_thread,,1048576,early,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.early.std_thread.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_early_ie_1048576,std_thread,,1048576,early,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.late.omp.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_1048576,omp,,1048576,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.late.omp.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_1048576,omp,,1048576,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.big_tls.1048576.late.std_thread.surplus=512.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_1048576,std_thread,,1048576,late,512,,,,done,0,0,0,0,0,3,,0/5,0,,,0,0,pass,pass,pass,,1.0,,dlopen fails
+e3.big_tls.1048576.late.std_thread.surplus=2097152.tc=icx-2026.2,big_tls,icx-2026.2,,dlopen_late_ie_1048576,std_thread,,1048576,late,2097152,,,,done,0,0,0,0,0,3,,0/5,1,,,0,0,pass,pass,pass,,1.0,,0/0
+e3.odr.class.O0.omp_first.tc=gcc-15,odr,gcc-15,,odr_class_O0_omp_first,,,,,,class,O0,omp_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.class.O0.plain_first.tc=gcc-15,odr,gcc-15,,odr_class_O0_plain_first,,,,,,class,O0,plain_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.class.O2.omp_first.tc=gcc-15,odr,gcc-15,,odr_class_O2_omp_first,,,,,,class,O2,omp_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.class.O2.plain_first.tc=gcc-15,odr,gcc-15,,odr_class_O2_plain_first,,,,,,class,O2,plain_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.trivial.O0.omp_first.tc=gcc-15,odr,gcc-15,,odr_trivial_O0_omp_first,,,,,,trivial,O0,omp_first,done,0,0,0,0,0,4,,0/5,,,,12,0,pass,pass,pass,,1.0,,0/0
+e3.odr.trivial.O0.plain_first.tc=gcc-15,odr,gcc-15,,odr_trivial_O0_plain_first,,,,,,trivial,O0,plain_first,done,0,0,0,0,0,4,,0/5,,,,0,12,pass,pass,pass,,1.0,,0/0
+e3.odr.trivial.O2.omp_first.tc=gcc-15,odr,gcc-15,,odr_trivial_O2_omp_first,,,,,,trivial,O2,omp_first,done,0,0,0,0,0,4,,0/5,,,,6,6,pass,pass,pass,,1.0,,0/0
+e3.odr.trivial.O2.plain_first.tc=gcc-15,odr,gcc-15,,odr_trivial_O2_plain_first,,,,,,trivial,O2,plain_first,done,0,0,0,0,0,4,,0/5,,,,6,6,pass,pass,pass,,1.0,,0/0
+e3.odr.class.O0.omp_first.tc=clang-22,odr,clang-22,,odr_class_O0_omp_first,,,,,,class,O0,omp_first,done,1,1,4,4,0,4,,0/5,,,,12,0,pass,pass,pass,pass,1.0,,4/4
+e3.odr.class.O0.plain_first.tc=clang-22,odr,clang-22,,odr_class_O0_plain_first,,,,,,class,O0,plain_first,done,1,1,4,4,0,4,,0/5,,,,0,12,pass,pass,pass,pass,1.0,,4/4
+e3.odr.class.O2.omp_first.tc=clang-22,odr,clang-22,,odr_class_O2_omp_first,,,,,,class,O2,omp_first,done,1,1,4,4,0,4,,0/5,,,,6,6,pass,pass,pass,pass,1.0,,4/4
+e3.odr.class.O2.plain_first.tc=clang-22,odr,clang-22,,odr_class_O2_plain_first,,,,,,class,O2,plain_first,done,1,1,4,4,0,4,,0/5,,,,6,6,pass,pass,pass,pass,1.0,,4/4
+e3.odr.trivial.O0.omp_first.tc=clang-22,odr,clang-22,,odr_trivial_O0_omp_first,,,,,,trivial,O0,omp_first,done,0,0,0,0,0,4,,0/5,,,,12,0,pass,pass,pass,,1.0,,0/0
+e3.odr.trivial.O0.plain_first.tc=clang-22,odr,clang-22,,odr_trivial_O0_plain_first,,,,,,trivial,O0,plain_first,done,0,0,0,0,0,4,,0/5,,,,0,12,pass,pass,pass,,1.0,,0/0
+e3.odr.trivial.O2.omp_first.tc=clang-22,odr,clang-22,,odr_trivial_O2_omp_first,,,,,,trivial,O2,omp_first,done,0,0,0,0,0,4,,0/5,,,,6,6,pass,pass,pass,,1.0,,0/0
+e3.odr.trivial.O2.plain_first.tc=clang-22,odr,clang-22,,odr_trivial_O2_plain_first,,,,,,trivial,O2,plain_first,done,0,0,0,0,0,4,,0/5,,,,6,6,pass,pass,pass,,1.0,,0/0
+e3.odr.class.O0.omp_first.tc=icx-2026.2,odr,icx-2026.2,,odr_class_O0_omp_first,,,,,,class,O0,omp_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.class.O0.plain_first.tc=icx-2026.2,odr,icx-2026.2,,odr_class_O0_plain_first,,,,,,class,O0,plain_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.class.O2.omp_first.tc=icx-2026.2,odr,icx-2026.2,,odr_class_O2_omp_first,,,,,,class,O2,omp_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.class.O2.plain_first.tc=icx-2026.2,odr,icx-2026.2,,odr_class_O2_plain_first,,,,,,class,O2,plain_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.trivial.O0.omp_first.tc=icx-2026.2,odr,icx-2026.2,,odr_trivial_O0_omp_first,,,,,,trivial,O0,omp_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.trivial.O0.plain_first.tc=icx-2026.2,odr,icx-2026.2,,odr_trivial_O0_plain_first,,,,,,trivial,O0,plain_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.trivial.O2.omp_first.tc=icx-2026.2,odr,icx-2026.2,,odr_trivial_O2_omp_first,,,,,,trivial,O2,omp_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build
+e3.odr.trivial.O2.plain_first.tc=icx-2026.2,odr,icx-2026.2,,odr_trivial_O2_plain_first,,,,,,trivial,O2,plain_first,build_failed,,,,,,,,,,,,,,,,,,,,does not build

@@ -1,0 +1,17 @@
+"mechanism, toolchain",OpenMP: library still mapped after dlclose,OpenMP: outcome,OpenMP: valgrind errors,std::thread: library still mapped after dlclose,std::thread: outcome,std::thread: valgrind errors
+"thread_local, namespace scope, gcc-15",yes,2/3,,yes,3/3,
+"thread_local, namespace scope, gcc-15, -fno-gnu-unique",yes,2/3,,yes,3/3,
+"thread_local, namespace scope, clang-22",yes,3/3,,yes,3/3,
+"thread_local, namespace scope, icx-2026.2",yes,3/3,,yes,3/3,
+"__thread pointer, new at first use, gcc-15",yes,0/3,,yes,0/3,
+"__thread pointer, new at first use, gcc-15, -fno-gnu-unique",no,0/3,,no,0/3,
+"__thread pointer, new at first use, clang-22",no,0/3,,no,0/3,
+"__thread pointer, new at first use, icx-2026.2",no,0/3,,no,0/3,
+"POSIX key with destructor, gcc-15",yes,2/3,,yes,3/3,
+"POSIX key with destructor, gcc-15, -fno-gnu-unique",no,crash (SIGSEGV),InvalidJump:1,no,crash (SIGSEGV),InvalidJump:1
+"POSIX key with destructor, clang-22",no,crash (SIGSEGV),InvalidJump:1,no,crash (SIGSEGV),InvalidJump:1
+"POSIX key with destructor, icx-2026.2",no,crash (SIGSEGV),InvalidJump:1,no,crash (SIGSEGV),InvalidJump:1
+"threadprivate, static member, gcc-15",yes,2/3,,yes,3/3,
+"threadprivate, static member, gcc-15, -fno-gnu-unique",yes,2/3,,yes,3/3,
+"threadprivate, static member, clang-22",yes,3/3,,yes,3/3,
+"threadprivate, static member, icx-2026.2",no,crash (SIGSEGV),InvalidRead:1,no,crash (SIGSEGV),InvalidRead:1

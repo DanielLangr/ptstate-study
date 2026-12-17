@@ -1,0 +1,144 @@
+# E3: library forms, linking, TLS models, dlopen/dlclose (RQ3). The per-thread data of libs/e2/tl.hpp
+# (a reduced set of mechanisms) live in a library of a given form; the program (programs/e3/main.cpp)
+# uses them from OpenMP threads or std::threads. Targeted cases: the ODR hazard of a header-only
+# library that chooses its mechanism by _OPENMP, duplicated state of a static library linked into a
+# shared library and the executable, and initial-exec TLS in a library loaded by dlopen.
+experiment: e3
+repetitions: 5
+valgrind: true
+timeout: 60
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+  mechanisms: [tl_class_ns, gnu_ptr, pkey, tp_class_member]
+  sources: [omp, std_thread]
+artifacts:
+  # Libraries (stage 1). All objects are position-independent, so that the static library can also be
+  # linked into a shared library (case "dup").
+  - name: "lib-{mech}-static-{tc}"
+    for: {tc: $toolchains, mech: $mechanisms}
+    toolchain: "{tc}"
+    out: "lib/{mech}-static-{tc}.a"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC $OPENMP_FLAGS -DPTS_MECH_{mech} -I{S}/probe
+      -c {S}/libs/e3/lib.cpp -o {out}.o && ar rcs {out} {out}.o
+  - name: "lib-{mech}-{kind}-{tc}"
+    for: {tc: $toolchains, mech: $mechanisms, kind: [shared, shared_ie, shared_gnu2]}
+    toolchain: "{tc}"
+    out: "lib/{mech}-{kind}-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_MECH_{mech}
+      $(case {kind} in shared_ie) echo -ftls-model=initial-exec;; shared_gnu2) echo -mtls-dialect=gnu2;; esac)
+      {S}/libs/e3/lib.cpp -o {out} {PROBE}
+  # GCC gives inline variables the binding STB_GNU_UNIQUE, and glibc never unloads a library that defines
+  # such a symbol; this variant turns that off, so that dlclose really unmaps the library.
+  - name: "lib-{mech}-shared_nounique-{tc}"
+    for: {tc: [gcc-15], mech: $mechanisms}
+    toolchain: "{tc}"
+    out: "lib/{mech}-shared_nounique-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared -fno-gnu-unique $OPENMP_FLAGS -DPTS_MECH_{mech}
+      {S}/libs/e3/lib.cpp -o {out} {PROBE}
+  - name: "dup-{mech}-{vis}-{tc}"
+    for: {tc: $toolchains, mech: [tl_class_ns, gnu_ptr, pkey], vis: [default, hidden]}
+    toolchain: "{tc}"
+    stage: 2
+    out: "lib/dup-{mech}-{vis}-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS {S}/libs/e3/dup.cpp
+      -Wl,--whole-archive {B}/lib/{mech}-static-{tc}.a -Wl,--no-whole-archive
+      $([ {vis} = hidden ] && echo -Wl,--exclude-libs,ALL) -o {out} {PROBE}
+  - name: "big-{size}-{tc}"
+    for: {tc: $toolchains, size: [256, 4096, 1048576]}
+    toolchain: "{tc}"
+    out: "lib/big-{size}-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared -DPTS_TLS_SIZE={size} {S}/libs/e3/big_tls.cpp -o {out} {PROBE}
+  # Programs (stage 2, after the libraries).
+  - name: "prog-{mech}-header-{tc}"
+    for: {tc: $toolchains, mech: $mechanisms}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/{mech}-header-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DFORM_HEADER -DPTS_MECH_{mech}
+      {S}/programs/e3/main.cpp -o {out} {PROBE}
+  - name: "prog-{mech}-{kind}-{tc}"
+    for: {tc: $toolchains, mech: $mechanisms, kind: [static, shared, shared_ie, shared_gnu2]}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/{mech}-{kind}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DFORM_LINKED {S}/programs/e3/main.cpp
+      $(ls {B}/lib/{mech}-{kind}-{tc}.a {B}/lib/{mech}-{kind}-{tc}.so 2>/dev/null)
+      -Wl,-rpath,{B}/lib -o {out} {PROBE}
+  - name: "prog-dup-{mech}-{vis}-{tc}"
+    for: {tc: $toolchains, mech: [tl_class_ns, gnu_ptr, pkey], vis: [default, hidden]}
+    toolchain: "{tc}"
+    stage: 3
+    out: "bin/dup-{mech}-{vis}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DFORM_LINKED -DFORM_DUP {S}/programs/e3/main.cpp
+      {B}/lib/{mech}-static-{tc}.a {B}/lib/dup-{mech}-{vis}-{tc}.so -Wl,-rpath,{B}/lib -o {out} {PROBE}
+  - name: "prog-dlopen-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/dlopen-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -DFORM_DLOPEN {S}/programs/e3/main.cpp -o {out} -ldl {PROBE}
+  - name: "odr-{type}-{opt}-{order}-{tc}"
+    for: {tc: $toolchains, type: [class, trivial], opt: [O0, O2], order: [omp_first, plain_first]}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/odr-{type}-{opt}-{order}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -{opt} -g -DPTS_MECH_gnu_thread $([ {type} = trivial ] && echo -DPTS_ODR_TRIVIAL)
+      $OPENMP_FLAGS -I{S}/probe -c {S}/programs/e3/odr_omp.cpp -o {out}-omp.o &&
+      $CXX -std=c++20 -{opt} -g -DPTS_MECH_gnu_thread $([ {type} = trivial ] && echo -DPTS_ODR_TRIVIAL)
+      -I{S}/probe -c {S}/programs/e3/odr_plain.cpp -o {out}-plain.o &&
+      $CXX -pthread $OPENMP_FLAGS
+      $([ {order} = omp_first ] && echo {out}-omp.o {out}-plain.o || echo {out}-plain.o {out}-omp.o)
+      -o {out} {PROBE}
+configs:
+  - id: "{mech}.{form}.{src}.tc={tc}"
+    for: {tc: $toolchains, mech: $mechanisms, form: [header, static, shared, shared_ie, shared_gnu2], src: $sources}
+    needs: ["prog-{mech}-{form}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {src}"
+    labels: {case: forms}
+  - id: "{mech}.{form}.{src}.tc={tc}"
+    for: {tc: $toolchains, mech: $mechanisms, form: [dlopen_early, dlopen_late, dlclose, dlopen_late_ie], src: $sources}
+    needs: ["prog-dlopen-{tc}", "lib-{mech}-shared-{tc}", "lib-{mech}-shared_ie-{tc}"]
+    toolchains: ["{tc}"]
+    run: >-
+      {A0} {src} $([ {form} = dlopen_late_ie ] && echo {A2} || echo {A1})
+      $(case {form} in dlopen_early|dlclose) echo early;; *) echo late;; esac)
+      $([ {form} = dlclose ] && echo 1 || echo 0)
+    labels: {case: forms}
+  - id: "{mech}.dlclose_nounique.{src}.tc={tc}"
+    for: {tc: [gcc-15], mech: $mechanisms, src: $sources}
+    needs: ["prog-dlopen-{tc}", "lib-{mech}-shared_nounique-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {src} {A1} early 1"
+    labels: {case: forms, form: dlclose_nounique}
+  - id: "dup.{mech}.{vis}.{src}.tc={tc}"
+    for: {tc: $toolchains, mech: [tl_class_ns, gnu_ptr, pkey], vis: [default, hidden], src: $sources}
+    needs: ["prog-dup-{mech}-{vis}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {src}"
+    labels: {case: dup, form: "dup_{vis}"}
+  # The static TLS surplus that glibc reserves for such libraries is set by a tunable (default: 512 bytes
+  # on top of what the libraries loaded at startup need).
+  - id: "big_tls.{size}.{when}.{src}.surplus={surplus}.tc={tc}"
+    for: {tc: $toolchains, size: [256, 4096, 1048576], when: [early, late], src: $sources, surplus: [512, 2097152]}
+    needs: ["prog-dlopen-{tc}", "big-{size}-{tc}"]
+    toolchains: ["{tc}"]
+    env: {GLIBC_TUNABLES: "glibc.rtld.optional_static_tls={surplus}"}
+    run: "{A0} {src} {A1} {when} 0"
+    labels: {case: big_tls, form: "dlopen_{when}_ie_{size}"}
+  - id: "odr.{type}.{opt}.{order}.tc={tc}"
+    for: {tc: $toolchains, type: [class, trivial], opt: [O0, O2], order: [omp_first, plain_first]}
+    needs: ["odr-{type}-{opt}-{order}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0}"
+    labels: {case: odr, form: "odr_{type}_{opt}_{order}"}

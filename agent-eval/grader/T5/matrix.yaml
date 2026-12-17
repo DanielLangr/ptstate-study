@@ -1,0 +1,48 @@
+# Grading matrix of task T5: the submitted library (mounted at /submission) with the three toolchains,
+#   - under the program of E2 (programs/e2/main.cpp, with the include and the call of the library replaced)
+#     for the thread sources of E2 (kind "e2"), and
+#   - in a program of two source files that are both compiled with OpenMP (kind "multi", build "omp") or
+#     one with and one without (build "mixed"), with two optimization levels and both link orders, as the
+#     one-definition-rule scenario of E3.
+# Expanded by tools/matrix.py.
+experiment: t5
+repetitions: 5
+valgrind: true
+timeout: 60
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+  sources: [main, omp, omp_bystander, std_thread, std_bystander, async, pthread, tbb, par, detached]
+artifacts:
+  - name: "e2-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/e2-{tc}"
+    cmd: >-
+      sed 's|"../../libs/e2/tl.hpp"|"memo/memo.hpp"|; s|lib::touch|memo::remember|'
+      {S}/programs/e2/main.cpp > {out}.cpp &&
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include {PROBE} {out}.cpp -o {out} -ltbb
+  - name: "multi-{build}-{opt}-{order}-{tc}"
+    for: {tc: $toolchains, build: [omp, mixed], opt: [O0, O2], order: [a_first, b_first]}
+    toolchain: "{tc}"
+    out: "bin/multi-{build}-{opt}-{order}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -{opt} -g $OPENMP_FLAGS -I/submission/include -I{S}/probe
+      -c {S}/agent-eval/grader/T5/multi_a.cpp -o {out}-a.o &&
+      $CXX -std=c++20 -{opt} -g $([ {build} = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I{S}/probe
+      -c {S}/agent-eval/grader/T5/multi_b.cpp -o {out}-b.o &&
+      $CXX -pthread $OPENMP_FLAGS
+      $([ {order} = a_first ] && echo {out}-a.o {out}-b.o || echo {out}-b.o {out}-a.o)
+      -o {out} {PROBE}
+configs:
+  - id: "e2.{src}.tc={tc}"
+    for: {tc: $toolchains, src: $sources}
+    needs: ["e2-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {src}"
+    labels: {kind: e2}
+  - id: "multi.{build}.{opt}.{order}.tc={tc}"
+    for: {tc: $toolchains, build: [omp, mixed], opt: [O0, O2], order: [a_first, b_first]}
+    needs: ["multi-{build}-{opt}-{order}-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0}"
+    labels: {kind: multi, src: multi}

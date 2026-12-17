@@ -1,0 +1,21 @@
+{
+ "task": "T6",
+ "cells": [
+  "t6.item_tied.tc=gcc-15",
+  "t6.item_untied.tc=gcc-15",
+  "t6.unit_omp.tc=gcc-15",
+  "t6.unit_tbb.tc=gcc-15",
+  "t6.unit_std.tc=gcc-15",
+  "t6.item_tied.tc=clang-22",
+  "t6.item_untied.tc=clang-22",
+  "t6.unit_omp.tc=clang-22",
+  "t6.unit_tbb.tc=clang-22",
+  "t6.unit_std.tc=clang-22",
+  "t6.item_tied.tc=icx-2026.2",
+  "t6.item_untied.tc=icx-2026.2",
+  "t6.unit_omp.tc=icx-2026.2",
+  "t6.unit_tbb.tc=icx-2026.2",
+  "t6.unit_std.tc=icx-2026.2"
+ ],
+ "not_passed_by_reference": {}
+}

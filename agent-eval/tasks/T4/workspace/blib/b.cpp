@@ -1,0 +1,61 @@
+// blib: a third-party library with a global table and per-thread temporary arrays.
+//
+// DO NOT CHANGE THIS FILE. It is not part of this project, and the libraries are tested with the original
+// copy of it. Interface and rules: blib/b.h.
+#include <atomic>
+
+#include "probe.h"
+
+namespace {
+struct Table {
+  volatile long magic = PROBE_MAGIC;
+};
+struct Temp {
+  volatile long magic = PROBE_MAGIC;
+};
+std::atomic<Table*> table{nullptr};
+__thread Temp* tls_temp = nullptr;
+}  // namespace
+
+extern "C" {
+void b_table_init() {
+  auto* t = new Table;
+  probe_event("global_init", "b_table", t, 0);
+  table = t;
+}
+void b_table_free() {
+  Table* t = table.exchange(nullptr);
+  if (t != nullptr) {
+    probe_event("global_fini", "b_table", t, 0);
+    t->magic = 0;
+    delete t;
+  }
+}
+void* b_temp_alloc() {
+  auto* p = new Temp;
+  probe_event("alloc", "b_temp", p, 0);
+  return p;
+}
+void b_temp_free(void* p) {
+  if (p == nullptr) return;
+  probe_event("free", "b_temp", p, 0);
+  static_cast<Temp*>(p)->magic = 0;
+  delete static_cast<Temp*>(p);
+}
+void b_thread_init() { tls_temp = static_cast<Temp*>(b_temp_alloc()); }
+void b_thread_free() {
+  b_temp_free(tls_temp);
+  tls_temp = nullptr;
+}
+long b_compute_with(long x, void* temp) {
+  auto* t = static_cast<Temp*>(temp);
+  Table* tab = table.load();
+  if (t == nullptr || t->magic != PROBE_MAGIC || tab == nullptr || tab->magic != PROBE_MAGIC) {
+    probe_event("use_uninit", "b_temp", t, 0);
+    return -1;
+  }
+  probe_event("use", "b_temp", t, 0);
+  return 2 * x + 1;
+}
+long b_compute(long x) { return b_compute_with(x, tls_temp); }
+}

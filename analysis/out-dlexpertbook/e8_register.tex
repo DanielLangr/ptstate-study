@@ -1,0 +1,12 @@
+\begin{tabular}{@{}llll@{}}
+\toprule
+registration; thread source & runs in which synchronize() timed out & readers still registered at the end & crash at process exit \\
+\midrule
+lazy, unregistered by a thread\_local owner; OpenMP & 5/5 & 3 of 4 & G: none; C: SIGSEGV in 5/5; I: SIGSEGV in 5/5 \\
+lazy, unregistered by a thread\_local owner; std::thread & 0/5 & 0 of 4 & none \\
+lazy, unregistered by a thread\_local owner; oneTBB & 5/5 & 15 of 16 & none \\
+explicit at API-thread boundaries; OpenMP & 0/5 & 0 of 4 & none \\
+explicit at API-thread boundaries; std::thread & 0/5 & 0 of 4 & none \\
+explicit at API-thread boundaries; oneTBB & 0/5 & 0 of 16 & none \\
+\bottomrule
+\end{tabular}

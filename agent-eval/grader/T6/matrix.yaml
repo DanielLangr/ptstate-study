@@ -1,0 +1,23 @@
+# Grading matrix of task T6: the submitted library (mounted at /submission) in the hidden programs of
+# main.cpp (after the scenarios of E7) with the three toolchains. As in E7: 10 runs per cell, since the
+# failures depend on the scheduling of tasks, and no run under valgrind. Expanded by tools/matrix.py.
+experiment: t6
+repetitions: 10
+valgrind: false
+timeout: 60
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "t6-{tc}"
+    for: {tc: $toolchains}
+    toolchain: "{tc}"
+    out: "bin/t6-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include
+      {S}/agent-eval/grader/T6/main.cpp -o {out} -ltbb {PROBE}
+configs:
+  - id: "{scen}.tc={tc}"
+    for: {tc: $toolchains, scen: [item_tied, item_untied, unit_omp, unit_tbb, unit_std]}
+    needs: ["t6-{tc}"]
+    toolchains: ["{tc}"]
+    run: "{A0} {scen}"

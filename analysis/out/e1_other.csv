@@ -1,0 +1,10 @@
+,API-level threads or tasks,OS threads created,terminated during process exit,left running at process exit,same for all toolchains
+std::thread,12,12,0,0,yes
+std::jthread,12,12,0,0,yes
+std::async(launch::async),9,8,0,0,yes
+std::async(launch::deferred),5,0,0,0,yes
+pthread_create,8,8,0,0,yes
+std::for_each(par),65,9,0,9,yes
+tbb::parallel_for,193,9,0,9,yes
+tbb::task_arena(3),193,2,0,2,yes
+tbb::parallel_for + tbb::finalize,193,9,0,0,yes

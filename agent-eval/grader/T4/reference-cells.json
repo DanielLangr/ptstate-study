@@ -1,0 +1,18 @@
+{
+ "task": "T4",
+ "cells": [
+  "t4.omp.a_only.tc=gcc-15",
+  "t4.omp.direct.tc=gcc-15",
+  "t4.std_thread.a_only.tc=gcc-15",
+  "t4.std_thread.direct.tc=gcc-15",
+  "t4.omp.a_only.tc=clang-22",
+  "t4.omp.direct.tc=clang-22",
+  "t4.std_thread.a_only.tc=clang-22",
+  "t4.std_thread.direct.tc=clang-22",
+  "t4.omp.a_only.tc=icx-2026.2",
+  "t4.omp.direct.tc=icx-2026.2",
+  "t4.std_thread.a_only.tc=icx-2026.2",
+  "t4.std_thread.direct.tc=icx-2026.2"
+ ],
+ "not_passed_by_reference": {}
+}

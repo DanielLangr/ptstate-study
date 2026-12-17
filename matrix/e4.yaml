@@ -1,0 +1,57 @@
+# E4: mixed runtimes in one process (RQ4). A shared library that parallelizes internally with OpenMP
+# or oneTBB (libs/e4/lib.cpp) is built with toolchain A; a program built with toolchain B calls it from
+# threads of its own API (programs/e4/main.cpp). Every program is compiled with OpenMP and linked with
+# oneTBB. A second program (programs/e4/plugins.cpp) has no OpenMP itself and loads two of the OpenMP
+# libraries with dlopen. KMP_DUPLICATE_LIB_OK=TRUE is the documented workaround for two Intel-compatible
+# OpenMP runtimes in one process.
+experiment: e4
+repetitions: 5
+valgrind: true
+timeout: 120
+vars:
+  toolchains: [gcc-15, clang-22, icx-2026.2]
+artifacts:
+  - name: "lib-{api}-{tc}"
+    for: {tc: $toolchains, api: [omp, tbb]}
+    toolchain: "{tc}"
+    out: "lib/{api}-{tc}.so"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_LIB_$(echo {api} | tr a-z A-Z) -DPTS_TC={tc}
+      {S}/libs/e4/lib.cpp -o {out} -ltbb -ldl {PROBE}
+  - name: "prog-{api}-{lib_tc}-{tc}"
+    for: {tc: $toolchains, lib_tc: $toolchains, api: [omp, tbb]}
+    toolchain: "{tc}"
+    stage: 2
+    out: "bin/{api}-{lib_tc}-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS {S}/programs/e4/main.cpp {B}/lib/{api}-{lib_tc}.so
+      -Wl,-rpath,{B}/lib -Wl,--allow-shlib-undefined -o {out} -ltbb {PROBE}
+  # A program without OpenMP that loads two of the OpenMP libraries with dlopen.
+  - name: "plugins-{tc}"
+    for: {tc: [gcc-15]}
+    toolchain: "{tc}"
+    out: "bin/plugins-{tc}"
+    cmd: >-
+      $CXX -std=c++20 -O2 -g -pthread {S}/programs/e4/plugins.cpp -o {out} -ldl {PROBE}
+configs:
+  - id: "lib_{lib_api}={lib_tc}.prog={prog_tc}.{src}.dup={dup}"
+    for:
+      lib_api: [omp, tbb]
+      lib_tc: $toolchains
+      prog_tc: $toolchains
+      src: [seq, omp, std_thread, tbb]
+      dup: [default, "TRUE"]
+    where: "dup == 'default' or (lib_api == 'omp' and lib_tc != prog_tc)"
+    needs: ["prog-{lib_api}-{lib_tc}-{prog_tc}"]
+    toolchains: ["{lib_tc}", "{prog_tc}"]
+    env: {KMP_DUPLICATE_LIB_OK: "{dup}"}
+    run: "{A0} {src}"
+    labels: {case: linked}
+  - id: "plugins.{a}+{b}.{scope}.dup={dup}"
+    for: {a: $toolchains, b: $toolchains, scope: [local, global], dup: [default, "TRUE"]}
+    where: "a != b"
+    needs: ["plugins-gcc-15", "lib-omp-{a}", "lib-omp-{b}"]
+    toolchains: ["{a}", "{b}", "gcc-15"]
+    env: {KMP_DUPLICATE_LIB_OK: "{dup}"}
+    run: "{A0} {scope} {A1} {A2}"
+    labels: {case: plugins}
